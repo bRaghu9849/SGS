@@ -856,9 +856,10 @@
       const p = window.location.pathname;
       const KNOWN_ROUTES = [
         "about", "our-journey", "agroforestry", "services", "awd",
-        "carbon-credits", "carbon", "species", "forest", "fruit",
+        "carbon-credits", "carbon", "species", "forest", "fruit", "forest-species", "fruit-species",
         "new-plantation", "plantation", "environment", "impact", "gallery",
-        "news", "post", "contact", "faq", "faqs", "privacy", "terms", "admin", "dev"
+        "news", "post", "article", "contact", "faq", "faqs", "privacy", "privacy-policy",
+        "terms", "terms-of-use", "terms-and-conditions", "terms-of-service", "admin", "dev"
       ];
       const clean = p.replace(/\/+$/, "");
       const segs = clean.split("/").filter(Boolean);
@@ -880,7 +881,11 @@
         "forest": "species",
         "fruit": "species",
         "faqs": "faq",
-        "impact": "environment"
+        "impact": "environment",
+        "privacy": "privacy-policy",
+        "terms-of-use": "terms",
+        "terms-and-conditions": "terms",
+        "terms-of-service": "terms"
       };
       const clean = ALIASES[page] || page;
       return base + clean + "/";
@@ -915,18 +920,25 @@
         "species": "species",
         "forest": "species",
         "fruit": "species",
+        "forest-species": "forest",
+        "fruit-species": "fruit",
         "new-plantation": "new-plantation",
         "plantation": "new-plantation",
         "environment": "environment",
         "impact": "environment",
         "gallery": "gallery",
         "news": "news",
+        "article": "news",
         "post": "single-post",
         "contact": "contact",
         "faq": "faq",
         "faqs": "faq",
         "privacy": "privacy",
+        "privacy-policy": "privacy",
         "terms": "terms",
+        "terms-of-use": "terms",
+        "terms-and-conditions": "terms",
+        "terms-of-service": "terms",
         "admin": "admin",
         "dev": "dev"
       };
@@ -951,10 +963,17 @@
         "faqs": "faq",
         "impact": "environment",
         "forest": "species",
-        "fruit": "species"
+        "fruit": "species",
+        "forest-species": "species",
+        "fruit-species": "species",
+        "article": "news",
+        "privacy-policy": "privacy",
+        "terms-of-use": "terms",
+        "terms-and-conditions": "terms",
+        "terms-of-service": "terms"
       };
-      if (page === "forest") state.speciesTab = "forest";
-      else if (page === "fruit") state.speciesTab = "fruit";
+      if (page === "forest" || page === "forest-species") state.speciesTab = "forest";
+      else if (page === "fruit" || page === "fruit-species") state.speciesTab = "fruit";
       else if (page === "species" && !state.speciesTab) state.speciesTab = "all";
 
       const normalized = ALIASES[page] || page;
