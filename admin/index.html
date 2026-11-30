@@ -3410,13 +3410,13 @@
             <!-- Left: Founder Card -->
             <div class="lg:col-span-5 bg-[#edf5eb] rounded-[28px] p-7 border border-[#cfe3cc] shadow-sm text-center">
               <div class="rounded-2xl overflow-hidden aspect-[4/4.5] mb-4 bg-gray-100">
-                <img src="${imgUrl('founder')}" alt="${who.founderName || CMS.global.founderName}" class="w-full h-full object-cover" />
+                <img src="${imgUrl('founder')}" alt="${who.founderName ?? CMS.global.founderName}" class="w-full h-full object-cover" />
               </div>
               <div class="inline-block px-3 py-1 rounded-full bg-white border border-[#cfe3cc] text-[#54a630] font-extrabold text-[10px] uppercase tracking-wider mb-2">
-                ${who.badge || 'Sadana Green Society People | Plants | Prosperity'}
+                ${who.badge ?? 'Sadana Green Society People | Plants | Prosperity'}
               </div>
-              <h3 class="text-xl font-extrabold text-[#162219]">${who.founderName || CMS.global.founderName}</h3>
-              <div class="text-xs font-semibold text-gray-500">${who.founderRole || 'Founder and President'}</div>
+              <h3 class="text-xl font-extrabold text-[#162219]">${who.founderName ?? CMS.global.founderName}</h3>
+              <div class="text-xs font-semibold text-gray-500">${who.founderRole ?? 'Founder and President'}</div>
               <div class="text-[11px] text-[#54a630] font-bold mt-1">Sadana Green Society</div>
             </div>
 
@@ -4386,7 +4386,8 @@
               </div>
             </div>
 
-            <div class="pt-6 border-t border-gray-100 flex items-center justify-end">
+            <div class="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              ${(() => { const hp = fc.helpPhone ?? CMS.global.phone; return hp && hp.trim() ? `<div class="text-xs text-gray-500">Need help? Call <a href="tel:${hp}" class="font-bold text-[#54a630] hover:underline">${hp}</a></div>` : '<div></div>'; })()}
               <button type="submit" class="bg-[#54a630] hover:bg-[#468e26] text-white px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider transition shadow-md flex items-center gap-2">
                 <span>${fc.submitBtnText || 'Submit Plantation Application'}</span>
                 <span>&rarr;</span>
@@ -4492,9 +4493,9 @@
 
           <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-4 text-center">
             <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-[#7fd858] font-bold text-xs tracking-wider uppercase mb-3">Get In Touch</span>
-            <h1 class="hero-title-lg text-3xl sm:text-5xl font-extrabold leading-tight mb-3">${c.heroTitle || 'Contact Sadana Green Society'}</h1>
+            <h1 class="hero-title-lg text-3xl sm:text-5xl font-extrabold leading-tight mb-3">${c.heroTitle ?? 'Contact Sadana Green Society'}</h1>
             <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
-              ${c.heroSubtitle || 'For project enquiries, farmer engagement, institutional partnerships or CSR collaboration.'}
+              ${c.heroSubtitle ?? 'For project enquiries, farmer engagement, institutional partnerships or CSR collaboration.'}
             </p>
           </div>
         </section>
@@ -4511,36 +4512,36 @@
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500 w-1/3">Organisation</td>
                       <td class="p-4 font-extrabold text-[#162219]">
-                        <div>${t.orgName || CMS.global.orgName}</div>
-                        <div class="text-[11px] font-normal text-gray-500">${t.founder || 'Founder and President: B. Raghu Bhaskar'}</div>
+                        <div>${t.orgName ?? CMS.global.orgName}</div>
+                        ${(t.founder ?? 'Founder and President: B. Raghu Bhaskar').trim() ? `<div class="text-[11px] font-normal text-gray-500">${t.founder ?? 'Founder and President: B. Raghu Bhaskar'}</div>` : ''}
                       </td>
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Working states</td>
-                      <td class="p-4 font-medium text-gray-700">${t.workingStates || CMS.global.workingStates}</td>
+                      <td class="p-4 font-medium text-gray-700">${t.workingStates ?? CMS.global.workingStates}</td>
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Office</td>
-                      <td class="p-4 font-medium text-gray-700 leading-relaxed">${t.office || CMS.global.address}</td>
+                      <td class="p-4 font-medium text-gray-700 leading-relaxed">${t.office ?? CMS.global.address}</td>
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Phone</td>
-                      <td class="p-4 font-bold text-[#54a630]"><a href="tel:${t.phone || CMS.global.phone}" class="hover:underline">${t.phone || CMS.global.phone}</a></td>
+                      <td class="p-4 font-bold text-[#54a630]">${(() => { const p = t.phone ?? CMS.global.phone; return p && p.trim() ? `<a href="tel:${p}" class="hover:underline">${p}</a>` : ''; })()}</td>
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">WhatsApp</td>
-                      <td class="p-4 font-bold text-[#54a630]"><a href="https://wa.me/${(t.whatsapp || CMS.global.whatsapp).replace(/[^0-9]/g, '')}" target="_blank" class="hover:underline">${t.whatsapp || CMS.global.whatsapp}</a></td>
+                      <td class="p-4 font-bold text-[#54a630]">${(() => { const w = t.whatsapp ?? CMS.global.whatsapp; return w && w.trim() ? `<a href="https://wa.me/${w.replace(/[^0-9]/g, '')}" target="_blank" class="hover:underline">${w}</a>` : ''; })()}</td>
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Email</td>
                       <td class="p-4 font-medium text-gray-700 space-y-1">
-                        <div><a href="mailto:${t.email || CMS.global.email}" class="hover:underline text-[#54a630] font-bold">${t.email || CMS.global.email}</a></div>
-                        <div><a href="mailto:${t.emailAlt || CMS.global.emailAlt}" class="hover:underline text-gray-500">${t.emailAlt || CMS.global.emailAlt}</a></div>
+                        ${(() => { const e1 = t.email ?? CMS.global.email; return e1 && e1.trim() ? `<div><a href="mailto:${e1}" class="hover:underline text-[#54a630] font-bold">${e1}</a></div>` : ''; })()}
+                        ${(() => { const e2 = t.emailAlt ?? CMS.global.emailAlt; return e2 && e2.trim() ? `<div><a href="mailto:${e2}" class="hover:underline text-gray-500">${e2}</a></div>` : ''; })()}
                       </td>
                     </tr>
                     <tr>
                       <td class="p-4 font-bold text-gray-500">Website</td>
-                      <td class="p-4 font-bold text-[#162219]">${t.website || CMS.global.website}</td>
+                      <td class="p-4 font-bold text-[#162219]">${t.website ?? CMS.global.website}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -5374,6 +5375,17 @@
     // =========================================================================
     // MAIN APP ROUTER (Clean Trailing-Slash Router & Renderer)
     // =========================================================================
+    function applyDynamicBranding() {
+      try {
+        const fav = imgUrl("logoEmblem");
+        if (fav) {
+          document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = fav; });
+        }
+        const loaderImg = document.querySelector("#sgs-loader img");
+        if (loaderImg && fav) loaderImg.src = fav;
+      } catch(e) {}
+    }
+
     function renderApp() {
       const main = document.getElementById("app-main") || document.getElementById("app-mount");
       const footer = document.getElementById("site-footer");
@@ -6959,11 +6971,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Form Title</label>
-                <input type="text" value="${fc.title || 'Apply for Agroforestry Saplings &amp; AWD Programme'}" oninput="if(!CMS.plantation.formConfig) CMS.plantation.formConfig={}; CMS.plantation.formConfig.title=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white font-bold" />
+                <input type="text" value="${fc.title ?? 'Apply for Agroforestry Saplings &amp; AWD Programme'}" oninput="if(!CMS.plantation.formConfig) CMS.plantation.formConfig={}; CMS.plantation.formConfig.title=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white font-bold" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Helpline Phone</label>
-                <input type="text" value="${fc.helpPhone || '+91 99666 11855'}" oninput="if(!CMS.plantation.formConfig) CMS.plantation.formConfig={}; CMS.plantation.formConfig.helpPhone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${fc.helpPhone ?? CMS.global.phone ?? '+91 99666 11855'}" oninput="if(!CMS.plantation.formConfig) CMS.plantation.formConfig={}; CMS.plantation.formConfig.helpPhone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block font-bold text-gray-600 mb-1">Form Subtitle</label>
@@ -7033,11 +7045,11 @@
             ${renderAdminCardHeader('Environment Page Heading & Intro', 'Edit the Ecological Stewardship hero title, Telugu subtitle, and description.', 'Environment Hero')}
             <div>
               <label class="block font-bold text-gray-600 mb-1">Hero Title</label>
-              <input type="text" value="${env.heroTitle || 'Environmental Impact & Climate Resilience'}" oninput="CMS.environment.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
+              <input type="text" value="${env.heroTitle ?? 'Environmental Impact & Climate Resilience'}" oninput="CMS.environment.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
             </div>
             <div>
               <label class="block font-bold text-gray-600 mb-1">Telugu Subtitle</label>
-              <input type="text" value="${env.heroTitleTe || 'పర్యావరణ పరిరక్షణ మరియు వాతావరణ మార్పుల నిరోధకత'}" oninput="CMS.environment.heroTitleTe=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 telugu-text" />
+              <input type="text" value="${env.heroTitleTe ?? 'పర్యావరణ పరిరక్షణ మరియు వాతావరణ మార్పుల నిరోధకత'}" oninput="CMS.environment.heroTitleTe=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 telugu-text" />
             </div>
             <div>
               <label class="block font-bold text-gray-600 mb-1">Hero Description</label>
@@ -7348,11 +7360,11 @@
             ${renderAdminCardHeader('Contact Us Hero &amp; Banner Image', 'Edit the Contact page heading, subtitle, and hero photo.', 'Contact Hero')}
             <div>
               <label class="block font-bold text-gray-600 mb-1">Hero Title</label>
-              <input type="text" value="${c.heroTitle || 'Contact Sadana Green Society'}" oninput="CMS.contact.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold bg-white" />
+              <input type="text" value="${c.heroTitle ?? 'Contact Sadana Green Society'}" oninput="CMS.contact.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold bg-white" />
             </div>
             <div>
               <label class="block font-bold text-gray-600 mb-1">Hero Subtitle</label>
-              <textarea rows="2" oninput="CMS.contact.heroSubtitle=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${c.heroSubtitle || 'For project enquiries, farmer engagement, institutional partnerships or CSR collaboration.'}</textarea>
+              <textarea rows="2" oninput="CMS.contact.heroSubtitle=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${c.heroSubtitle ?? 'For project enquiries, farmer engagement, institutional partnerships or CSR collaboration.'}</textarea>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               ${renderCmsImageCard('contactHero', 'Contact Page Hero Image')}
@@ -7363,39 +7375,39 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Organisation Name</label>
-                <input type="text" value="${gt.orgName || CMS.global.orgName || ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.orgName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.orgName ?? CMS.global.orgName ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.orgName=this.value; CMS.global.orgName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Founder / President Line</label>
-                <input type="text" value="${gt.founder || 'Founder and President: B. Raghu Bhaskar'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.founder=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.founder ?? 'Founder and President: B. Raghu Bhaskar'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.founder=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Working States</label>
-                <input type="text" value="${gt.workingStates || CMS.global.workingStates || 'Andhra Pradesh, Telangana & Karnataka'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.workingStates=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.workingStates ?? CMS.global.workingStates ?? 'Andhra Pradesh, Telangana & Karnataka'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.workingStates=this.value; CMS.global.workingStates=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Phone</label>
-                <input type="text" value="${gt.phone || CMS.global.phone || ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.phone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.phone ?? CMS.global.phone ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.phone=this.value; CMS.global.phone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">WhatsApp</label>
-                <input type="text" value="${gt.whatsapp || CMS.global.whatsapp || ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.whatsapp=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.whatsapp ?? CMS.global.whatsapp ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.whatsapp=this.value; CMS.global.whatsapp=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Primary Email</label>
-                <input type="email" value="${gt.email || CMS.global.email || ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.email=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="email" value="${gt.email ?? CMS.global.email ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.email=this.value; CMS.global.email=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Alternate Email</label>
-                <input type="email" value="${gt.emailAlt || CMS.global.emailAlt || ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.emailAlt=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="email" value="${gt.emailAlt ?? CMS.global.emailAlt ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.emailAlt=this.value; CMS.global.emailAlt=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Website</label>
-                <input type="text" value="${gt.website || CMS.global.website || 'sadanagreensociety.org'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.website=this.value; CMS.global.website=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${gt.website ?? CMS.global.website ?? 'sadanagreensociety.org'}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.website=this.value; CMS.global.website=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block font-bold text-gray-600 mb-1">Office Address</label>
-                <textarea rows="2" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.office=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${gt.office || CMS.global.address || ''}</textarea>
+                <textarea rows="2" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.office=this.value; CMS.global.address=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${gt.office ?? CMS.global.address ?? ''}</textarea>
               </div>
             </div>
           </div>
