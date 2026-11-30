@@ -2234,15 +2234,15 @@
       const isExplore = ["species", "forest", "fruit", "plantation", "new-plantation", "gallery", "faq", "faqs"].includes(p) || state.megaMenu === "explore";
 
       return `
-        <header id="site-header" class="fixed top-0 left-0 right-0 z-40 pt-4 pb-2 px-4 sm:px-8 transition-all duration-300">
+        <header id="site-header" class="fixed top-0 left-0 right-0 z-40 pt-3 sm:pt-4 pb-2 px-3 sm:px-8 transition-all duration-300">
           <div class="max-w-[1220px] mx-auto relative">
-            <div class="bg-white/95 backdrop-blur-md rounded-full px-5 sm:px-7 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex items-center justify-between gap-4 border border-gray-100/80">
+            <div class="bg-white/95 backdrop-blur-md rounded-full px-3.5 sm:px-7 py-2.5 sm:py-3 shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex items-center justify-between gap-2 sm:gap-4 border border-gray-100/80">
               <!-- Left: Logo + Official Tagline -->
-              <a href="${routeUrl('home')}" data-nav="home" class="flex items-center gap-2.5 sm:gap-3 text-[#162219] no-underline flex-shrink-0">
-                <img data-cms-img="logoFull" src="${imgUrl('logoFull')}" alt="Sadana Green Society Logo" class="h-9 sm:h-10 w-auto object-contain flex-shrink-0" />
-                <div class="flex flex-col line-tight text-left">
-                  <span data-cms-key="global.orgName" class="font-extrabold text-[15px] sm:text-[17px] tracking-tight text-[#162219] leading-tight whitespace-nowrap">${CMS.global.orgName}</span>
-                  <span class="text-[9.5px] sm:text-[10px] font-bold text-[#54a630] tracking-wider uppercase leading-tight">Regd. No. 129/2021 &bull; Kurnool</span>
+              <a href="${routeUrl('home')}" data-nav="home" class="flex items-center gap-2 sm:gap-3 text-[#162219] no-underline min-w-0 flex-1 lg:flex-initial lg:flex-shrink-0">
+                <img data-cms-img="logoFull" src="${imgUrl('logoFull')}" alt="Sadana Green Society Logo" class="h-8 sm:h-10 w-auto object-contain flex-shrink-0" />
+                <div class="flex flex-col line-tight text-left min-w-0">
+                  <span data-cms-key="global.orgName" class="font-extrabold text-[13px] sm:text-[17px] tracking-tight text-[#162219] leading-tight truncate">${CMS.global.orgName}</span>
+                  <span class="text-[9px] sm:text-[10px] font-bold text-[#54a630] tracking-wider uppercase leading-tight truncate">Regd. No. 129/2021 &bull; Kurnool</span>
                 </div>
               </a>
 
@@ -2602,9 +2602,9 @@
             </div>
 
             <!-- Bottom Row: Copyright & Legal Links -->
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 text-center sm:text-left">
               <div>${CMS.global.copyright}</div>
-              <div class="flex items-center gap-6">
+              <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 whitespace-nowrap">
                 <a href="${routeUrl('privacy')}" data-nav="privacy" class="hover:text-[#54a630] transition">Privacy Policy</a>
                 <a href="${routeUrl('terms')}" data-nav="terms" class="hover:text-[#54a630] transition">Terms of Use</a>
                 <a href="${routeUrl('faq')}" data-nav="faq" class="hover:text-[#54a630] transition">Bilingual FAQs</a>
@@ -4399,58 +4399,59 @@
         <!-- HERO SECTION -->
         <section class="relative bg-[#111e15] text-white pb-16">
           ${renderHeroMediaLayer('contact', 'contactHero')}
+          <div class="absolute inset-0 bg-[#0b170f]/45 z-[1] pointer-events-none"></div>
           ${renderHeader()}
 
           <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-4 text-center">
-            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-[#7fd858] font-bold text-xs tracking-wider uppercase mb-3">Get In Touch</span>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[#7fd858] font-bold text-xs tracking-wider uppercase mb-3">Get In Touch</span>
             <h1 class="hero-title-lg text-3xl sm:text-5xl font-extrabold leading-tight mb-3">${c.heroTitle ?? 'Contact Sadana Green Society'}</h1>
-            <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
+            <p class="text-xs sm:text-sm text-white/90 leading-relaxed">
               ${c.heroSubtitle ?? 'For project enquiries, farmer engagement, institutional partnerships or CSR collaboration.'}
             </p>
           </div>
         </section>
 
-        <section class="py-16 max-w-[1220px] mx-auto px-5 sm:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <section class="py-12 sm:py-16 max-w-[1220px] mx-auto px-4 sm:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <!-- Left: Get in touch Table (From contact us.pdf) -->
-            <div class="lg:col-span-6 space-y-6">
+            <div class="lg:col-span-6 space-y-5 sm:space-y-6 min-w-0">
               <h2 class="text-2xl font-extrabold text-[#162219]">Get in touch</h2>
 
-              <div class="bg-[#edf5eb] rounded-[28px] border border-[#cfe3cc] overflow-hidden shadow-sm text-xs p-2">
-                <table class="w-full text-left border-collapse bg-white rounded-2xl overflow-hidden">
-                  <tbody>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500 w-1/3">Organisation</td>
-                      <td class="p-4 font-extrabold text-[#162219]">
+              <div class="bg-[#edf5eb] rounded-[24px] sm:rounded-[28px] border border-[#cfe3cc] overflow-hidden shadow-sm text-xs p-2">
+                <table class="w-full text-left border-collapse bg-white rounded-2xl overflow-hidden block sm:table">
+                  <tbody class="block sm:table-row-group">
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 sm:w-1/3 block sm:table-cell">Organisation</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-extrabold text-[#162219] block sm:table-cell break-words">
                         <div>${t.orgName ?? CMS.global.orgName}</div>
-                        ${(t.founder ?? 'Founder and President: B. Raghu Bhaskar').trim() ? `<div class="text-[11px] font-normal text-gray-500">${t.founder ?? 'Founder and President: B. Raghu Bhaskar'}</div>` : ''}
+                        ${(t.founder ?? 'Founder and President: B. Raghu Bhaskar').trim() ? `<div class="text-[11px] font-normal text-gray-500 mt-0.5">${t.founder ?? 'Founder and President: B. Raghu Bhaskar'}</div>` : ''}
                       </td>
                     </tr>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500">Working states</td>
-                      <td class="p-4 font-medium text-gray-700">${t.workingStates ?? CMS.global.workingStates}</td>
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">Working states</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-medium text-gray-700 block sm:table-cell break-words">${t.workingStates ?? CMS.global.workingStates}</td>
                     </tr>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500">Office</td>
-                      <td class="p-4 font-medium text-gray-700 leading-relaxed">${t.office ?? CMS.global.address}</td>
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">Office</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-medium text-gray-700 leading-relaxed block sm:table-cell break-words">${t.office ?? CMS.global.address}</td>
                     </tr>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500">Phone</td>
-                      <td class="p-4 font-bold text-[#54a630]">${(() => { const p = t.phone ?? CMS.global.phone; return p && p.trim() ? `<a href="tel:${p}" class="hover:underline">${p}</a>` : ''; })()}</td>
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">Phone</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-bold text-[#54a630] block sm:table-cell">${(() => { const p = t.phone ?? CMS.global.phone; return p && p.trim() ? `<a href="tel:${p}" class="hover:underline">${p}</a>` : ''; })()}</td>
                     </tr>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500">WhatsApp</td>
-                      <td class="p-4 font-bold text-[#54a630]">${(() => { const w = t.whatsapp ?? CMS.global.whatsapp; return w && w.trim() ? `<a href="https://wa.me/${w.replace(/[^0-9]/g, '')}" target="_blank" class="hover:underline">${w}</a>` : ''; })()}</td>
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">WhatsApp</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-bold text-[#54a630] block sm:table-cell">${(() => { const w = t.whatsapp ?? CMS.global.whatsapp; return w && w.trim() ? `<a href="https://wa.me/${w.replace(/[^0-9]/g, '')}" target="_blank" class="hover:underline">${w}</a>` : ''; })()}</td>
                     </tr>
-                    <tr class="border-b border-gray-100">
-                      <td class="p-4 font-bold text-gray-500">Email</td>
-                      <td class="p-4 font-medium text-gray-700">
+                    <tr class="border-b border-gray-100 block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">Email</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-medium text-gray-700 block sm:table-cell break-all sm:break-normal">
                         ${(() => { const e1 = t.email ?? CMS.global.email; return e1 && e1.trim() ? `<div><a href="mailto:${e1}" class="hover:underline text-[#54a630] font-bold">${e1}</a></div>` : ''; })()}
                       </td>
                     </tr>
-                    <tr>
-                      <td class="p-4 font-bold text-gray-500">Website</td>
-                      <td class="p-4 font-bold text-[#162219]">${t.website ?? CMS.global.website}</td>
+                    <tr class="block sm:table-row">
+                      <td class="px-4 pt-3.5 pb-1 sm:p-4 font-bold text-gray-500 block sm:table-cell">Website</td>
+                      <td class="px-4 pt-0 pb-3.5 sm:p-4 font-bold text-[#162219] block sm:table-cell break-all sm:break-normal">${t.website ?? CMS.global.website}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -4458,7 +4459,7 @@
             </div>
 
             <!-- Right: Send an enquiry form (From contact us.pdf) -->
-            <div class="lg:col-span-6 bg-[#edf5eb] rounded-[28px] p-7 sm:p-9 border border-[#cfe3cc] shadow-sm">
+            <div class="lg:col-span-6 bg-[#edf5eb] rounded-[24px] sm:rounded-[28px] p-5 sm:p-9 border border-[#cfe3cc] shadow-sm min-w-0">
               <h2 class="text-xl font-extrabold text-[#162219] mb-4">Send an enquiry</h2>
               <form onsubmit="handleContactEnquirySubmit(event)" class="space-y-4 text-xs">
                 <div>
