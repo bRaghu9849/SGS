@@ -4444,9 +4444,8 @@
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Email</td>
-                      <td class="p-4 font-medium text-gray-700 space-y-1">
+                      <td class="p-4 font-medium text-gray-700">
                         ${(() => { const e1 = t.email ?? CMS.global.email; return e1 && e1.trim() ? `<div><a href="mailto:${e1}" class="hover:underline text-[#54a630] font-bold">${e1}</a></div>` : ''; })()}
-                        ${(() => { const e2 = t.emailAlt ?? CMS.global.emailAlt; return e2 && e2.trim() ? `<div><a href="mailto:${e2}" class="hover:underline text-gray-500">${e2}</a></div>` : ''; })()}
                       </td>
                     </tr>
                     <tr>

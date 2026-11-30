@@ -4534,9 +4534,8 @@
                     </tr>
                     <tr class="border-b border-gray-100">
                       <td class="p-4 font-bold text-gray-500">Email</td>
-                      <td class="p-4 font-medium text-gray-700 space-y-1">
+                      <td class="p-4 font-medium text-gray-700">
                         ${(() => { const e1 = t.email ?? CMS.global.email; return e1 && e1.trim() ? `<div><a href="mailto:${e1}" class="hover:underline text-[#54a630] font-bold">${e1}</a></div>` : ''; })()}
-                        ${(() => { const e2 = t.emailAlt ?? CMS.global.emailAlt; return e2 && e2.trim() ? `<div><a href="mailto:${e2}" class="hover:underline text-gray-500">${e2}</a></div>` : ''; })()}
                       </td>
                     </tr>
                     <tr>
@@ -7394,12 +7393,8 @@
                 <input type="text" value="${gt.whatsapp ?? CMS.global.whatsapp ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.whatsapp=this.value; CMS.global.whatsapp=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
-                <label class="block font-bold text-gray-600 mb-1">Primary Email</label>
+                <label class="block font-bold text-gray-600 mb-1">Email</label>
                 <input type="email" value="${gt.email ?? CMS.global.email ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.email=this.value; CMS.global.email=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
-              </div>
-              <div>
-                <label class="block font-bold text-gray-600 mb-1">Alternate Email</label>
-                <input type="email" value="${gt.emailAlt ?? CMS.global.emailAlt ?? ''}" oninput="if(!CMS.contact.getInTouch) CMS.contact.getInTouch={}; CMS.contact.getInTouch.emailAlt=this.value; CMS.global.emailAlt=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Website</label>
