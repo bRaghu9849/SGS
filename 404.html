@@ -874,6 +874,7 @@
         "carbon-credits", "carbon", "species", "forest", "fruit", "forest-species", "fruit-species",
         "new-plantation", "plantation", "environment", "impact", "gallery",
         "news", "post", "article", "contact", "faq", "faqs", "privacy", "privacy-policy",
+        "data-deletion", "account-deletion",
         "terms", "terms-of-use", "terms-and-conditions", "terms-of-service", "admin", "dev"
       ];
       const clean = p.replace(/\/+$/, "");
@@ -950,6 +951,8 @@
         "faqs": "faq",
         "privacy": "privacy",
         "privacy-policy": "privacy",
+        "data-deletion": "data-deletion",
+        "account-deletion": "account-deletion",
         "terms": "terms",
         "terms-of-use": "terms",
         "terms-and-conditions": "terms",
@@ -2621,6 +2624,8 @@
               <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 whitespace-nowrap">
                 <a href="${routeUrl('privacy')}" data-nav="privacy" class="hover:text-[#54a630] transition">Privacy Policy</a>
                 <a href="${routeUrl('terms')}" data-nav="terms" class="hover:text-[#54a630] transition">Terms of Use</a>
+                <a href="${routeUrl('data-deletion')}" data-nav="data-deletion" class="hover:text-[#54a630] transition">Data Deletion</a>
+                <a href="${routeUrl('account-deletion')}" data-nav="account-deletion" class="hover:text-[#54a630] transition">Account Deletion</a>
                 <a href="${routeUrl('faq')}" data-nav="faq" class="hover:text-[#54a630] transition">Bilingual FAQs</a>
               </div>
             </div>
@@ -5012,6 +5017,187 @@
       `;
     }
 
+    function renderDataDeletionPage() {
+      return `
+        <!-- HERO SECTION -->
+        <section class="relative bg-[#111e15] text-white pb-16">
+          ${renderHeroMediaLayer('privacy', 'aboutHero')}
+          ${renderHeader()}
+
+          <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-4 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-[#7fd858] font-bold text-xs tracking-wider uppercase mb-3">DATA DELETION POLICY &bull; SGS CARBON CONNECT</span>
+            <h1 class="hero-title-lg text-3xl sm:text-5xl font-extrabold leading-tight mb-3">Data Deletion Policy</h1>
+            <p class="text-xs text-white/70">SGS CARBON CONNECT &bull; Sadana Green Society (SGS)</p>
+          </div>
+        </section>
+
+        <section class="py-16 max-w-3xl mx-auto px-5 sm:px-8">
+          <div class="bg-white rounded-3xl p-8 sm:p-10 border border-gray-200/90 shadow-sm space-y-6 text-xs sm:text-[13px] text-gray-700 leading-relaxed">
+            <div>
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">1. Introduction</h3>
+              <p class="mb-2">Sadana Green Society (SGS) provides the SGS CARBON CONNECT mobile application to support farmer registration, plantation projects, agroforestry activities, and Alternate Wetting and Drying (AWD) projects.</p>
+              <p>This page explains how farmers and employees can request the deletion of their personal data collected through the SGS CARBON CONNECT application.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">2. Data That Can Be Deleted</h3>
+              <p class="mb-2">Users may request deletion of the following personal information:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Farmer name and mobile number.</li>
+                <li>Aadhaar information.</li>
+                <li>Bank account and passbook details.</li>
+                <li>Land passbook and land ownership documents.</li>
+                <li>GPS coordinates and polygon mapping information.</li>
+                <li>Plantation photographs and uploaded documents.</li>
+                <li>AWD project information.</li>
+                <li>Employee profile and personal information.</li>
+                <li>Other personal information associated with the account.</li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">3. How to Request Data Deletion</h3>
+              <p class="mb-2">Farmers and employees can request data deletion by sending an email to:</p>
+              <p class="mb-1"><strong>Official Email:</strong> <a href="mailto:info@sadanagreensociety.org" class="text-[#54a630] font-bold hover:underline">info@sadanagreensociety.org</a></p>
+              <p class="mb-2"><strong>Email Subject:</strong> Data Deletion Request – SGS CARBON CONNECT</p>
+              <p class="mb-2">Please include:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Full Name</li>
+                <li>Registered Mobile Number</li>
+                <li>User Type (Farmer / Employee)</li>
+                <li>Details of the data you want deleted.</li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">4. Data Deletion Process</h3>
+              <ol class="list-decimal pl-5 space-y-1">
+                <li>SGS will receive and review the deletion request.</li>
+                <li>User identity and account ownership will be verified.</li>
+                <li>The requested eligible personal data will be deleted from active systems.</li>
+                <li>The user will receive confirmation after processing.</li>
+              </ol>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">5. Data Retention</h3>
+              <p class="mb-2">Certain records may be retained where required by applicable laws, regulatory requirements, project agreements, financial audits, or legitimate compliance obligations.</p>
+              <p>Such information will be retained only for the legally required period and will not be used for unrelated purposes.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">6. Processing Timeline</h3>
+              <p>Eligible data deletion requests will normally be processed within 30 days after identity verification and receipt of all required information.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">7. Contact Us</h3>
+              <p class="mb-2">For questions or data deletion requests, contact:</p>
+              <p class="font-bold text-[#162219]">Sadana Green Society (SGS)</p>
+              <p>Email: <a href="mailto:info@sadanagreensociety.org" class="text-[#54a630] font-bold hover:underline">info@sadanagreensociety.org</a></p>
+              <p>Website: <a href="https://sadanagreensociety.com/" class="text-[#54a630] font-bold hover:underline">https://sadanagreensociety.com/</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- YELLOW PARTNERSHIP CTA BANNER -->
+        ${renderYellowCtaBanner()}
+      `;
+    }
+
+    function renderAccountDeletionPage() {
+      return `
+        <!-- HERO SECTION -->
+        <section class="relative bg-[#111e15] text-white pb-16">
+          ${renderHeroMediaLayer('privacy', 'aboutHero')}
+          ${renderHeader()}
+
+          <div class="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-4 text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-[#7fd858] font-bold text-xs tracking-wider uppercase mb-3">ACCOUNT DELETION &bull; SGS CARBON CONNECT</span>
+            <h1 class="hero-title-lg text-3xl sm:text-5xl font-extrabold leading-tight mb-3">Account Deletion</h1>
+            <p class="text-xs text-white/70">SGS CARBON CONNECT &bull; Sadana Green Society (SGS)</p>
+          </div>
+        </section>
+
+        <section class="py-16 max-w-3xl mx-auto px-5 sm:px-8">
+          <div class="bg-white rounded-3xl p-8 sm:p-10 border border-gray-200/90 shadow-sm space-y-6 text-xs sm:text-[13px] text-gray-700 leading-relaxed">
+            <div>
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">1. About SGS CARBON CONNECT</h3>
+              <p class="mb-2">SGS CARBON CONNECT is a mobile application developed by Sadana Green Society (SGS) for farmer registration, plantation project management, agroforestry activities, and AWD project implementation.</p>
+              <p>Farmers and employees who have registered with the application can request permanent deletion of their accounts.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">2. Who Can Request Account Deletion?</h3>
+              <p class="mb-2">The following users can request account deletion:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Registered Farmers</li>
+                <li>SGS Employees</li>
+                <li>Authorized Application Users</li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">3. How to Request Account Deletion</h3>
+              <p class="mb-2">To request account deletion, send an email to:</p>
+              <p class="mb-1"><strong>Official Email:</strong> <a href="mailto:info@sadanagreensociety.org" class="text-[#54a630] font-bold hover:underline">info@sadanagreensociety.org</a></p>
+              <p class="mb-2"><strong>Email Subject:</strong> Account Deletion Request – SGS CARBON CONNECT</p>
+              <p class="mb-2">Please provide:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Full Name</li>
+                <li>Registered Mobile Number</li>
+                <li>Registered Email Address (if available)</li>
+                <li>User Type (Farmer / Employee)</li>
+                <li>Reason for account deletion (optional).</li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">4. What Happens When Your Account Is Deleted?</h3>
+              <p class="mb-2">After verification and approval of the request:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Your SGS CARBON CONNECT account will be permanently deleted.</li>
+                <li>Your application login access will be disabled.</li>
+                <li>Personal profile information will be deleted.</li>
+                <li>Aadhaar and bank documents will be deleted.</li>
+                <li>Land documents and uploaded photographs will be deleted.</li>
+                <li>GPS coordinates and plantation-related personal records will be deleted where legally permitted.</li>
+                <li>Employee account information will be deleted.</li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">5. Data That May Be Retained</h3>
+              <p class="mb-2">Some information may need to be retained for legal, regulatory, financial audit, contractual, or government compliance purposes.</p>
+              <p>Only the information required for these obligations will be retained for the applicable period.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">6. Account Deletion Timeline</h3>
+              <p class="mb-2">Account deletion requests will normally be processed within 30 days after identity verification and receipt of all required information.</p>
+              <p>If additional verification is required, SGS will contact the requester.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">7. Important Information</h3>
+              <p>Once an account is permanently deleted, the user may lose access to the application and associated services. Account deletion may not be reversible.</p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+              <h3 class="font-extrabold text-sm text-[#162219] mb-2">8. Contact Us</h3>
+              <p class="mb-2">For account deletion requests and support:</p>
+              <p class="font-bold text-[#162219]">Sadana Green Society (SGS)</p>
+              <p>Email: <a href="mailto:info@sadanagreensociety.org" class="text-[#54a630] font-bold hover:underline">info@sadanagreensociety.org</a></p>
+              <p>Website: <a href="https://sadanagreensociety.com/" class="text-[#54a630] font-bold hover:underline">https://sadanagreensociety.com/</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- YELLOW PARTNERSHIP CTA BANNER -->
+        ${renderYellowCtaBanner()}
+      `;
+    }
+
 
     // =========================================================================
     // OFFLINE & DEVELOPER PORTAL RENDERERS
@@ -5311,6 +5497,7 @@
     }
 
     function renderApp() {
+      applyDynamicBranding();
       const main = document.getElementById("app-main") || document.getElementById("app-mount");
       const footer = document.getElementById("site-footer");
       if (!main) return;
@@ -5410,6 +5597,12 @@
           break;
         case "privacy":
           main.innerHTML = renderPrivacyPage();
+          break;
+        case "data-deletion":
+          main.innerHTML = renderDataDeletionPage();
+          break;
+        case "account-deletion":
+          main.innerHTML = renderAccountDeletionPage();
           break;
         case "terms":
           main.innerHTML = renderTermsPage();
