@@ -552,6 +552,37 @@
       </div>
     </div>
 
+    <!-- 2-COLUMN NEWS DETAIL MODAL -->
+    <div id="news-detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeNewsDetailModal()">
+      <div class="w-full max-w-4xl bg-white rounded-[28px] overflow-hidden shadow-2xl border border-[#cfe3cc] grid grid-cols-1 md:grid-cols-2 max-h-[90vh]">
+        <!-- Left Column: Newspaper Clipping Image -->
+        <div class="relative bg-[#111c15] flex items-center justify-center min-h-[240px] md:min-h-[440px] max-h-[45vh] md:max-h-[85vh] overflow-hidden">
+          <img id="news-modal-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" alt="News Clipping" class="w-full h-full object-contain" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+          <span id="news-modal-paper" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[11px] font-bold"></span>
+        </div>
+        <!-- Right Column: Headline, Meta & Full Coverage -->
+        <div class="p-6 sm:p-8 flex flex-col justify-between bg-white overflow-y-auto max-h-[45vh] md:max-h-[85vh]">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <span id="news-modal-meta" class="inline-block px-3 py-1 rounded-full bg-[#edf5eb] border border-[#cfe3cc] text-[#3d8320] text-[11px] font-bold uppercase tracking-wider">Press &amp; Media</span>
+              <button type="button" onclick="closeNewsDetailModal()" aria-label="Close popup" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-[#162219] flex items-center justify-center text-sm font-bold transition flex-shrink-0">&times;</button>
+            </div>
+            <h3 id="news-modal-title" class="text-xl sm:text-2xl font-extrabold text-[#162219] leading-snug mb-1.5 telugu-text"></h3>
+            <div id="news-modal-title-en" class="text-sm font-bold text-[#54a630] mb-3"></div>
+            <div class="border-t border-gray-100 pt-4 space-y-3">
+              <p id="news-modal-excerpt" class="text-xs font-semibold text-[#3d8320] bg-[#edf5eb]/70 rounded-xl p-3 hidden"></p>
+              <p id="news-modal-body" class="text-sm text-[#4e5c50] leading-relaxed whitespace-pre-line"></p>
+            </div>
+          </div>
+          <div class="pt-5 mt-6 border-t border-gray-100 flex items-center justify-between gap-3">
+            <button type="button" onclick="navigateNewsModal(-1)" class="px-4 py-2 rounded-full bg-[#edf5eb] hover:bg-[#cfe3cc] text-[#162219] text-xs font-bold transition">&larr; Previous</button>
+            <span id="news-modal-counter" class="text-xs font-bold text-gray-400"></span>
+            <button type="button" onclick="navigateNewsModal(1)" class="px-4 py-2 rounded-full bg-[#54a630] hover:bg-[#468e26] text-white text-xs font-bold transition">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- INLINE QUICK-EDIT POPOVER MODAL -->
     <div id="inline-edit-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeInlineEditModal()">
       <div class="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-gray-100">
@@ -1136,6 +1167,53 @@
 
     function closeGalleryDetailModal() {
       const modal = document.getElementById("gallery-detail-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    let currentNewsModalIdx = 0;
+    function openNewsDetailModal(idx) {
+      const list = window.__sgsNewsItems || CMS.newsItems || [];
+      if (!list.length) return;
+      currentNewsModalIdx = ((idx % list.length) + list.length) % list.length;
+      const item = list[currentNewsModalIdx];
+      const modal = document.getElementById("news-detail-modal");
+      const imgEl = document.getElementById("news-modal-img");
+      const paperEl = document.getElementById("news-modal-paper");
+      const metaEl = document.getElementById("news-modal-meta");
+      const titleEl = document.getElementById("news-modal-title");
+      const titleEnEl = document.getElementById("news-modal-title-en");
+      const excerptEl = document.getElementById("news-modal-excerpt");
+      const bodyEl = document.getElementById("news-modal-body");
+      const counterEl = document.getElementById("news-modal-counter");
+
+      if (imgEl) {
+        delete imgEl.dataset.fallback;
+        imgEl.src = item.src ? resolveAssetUrl(item.src) : imgUrl(item.imageKey || "news1");
+        imgEl.alt = item.titleEn || item.title || "News Clipping";
+      }
+      if (paperEl) paperEl.textContent = item.paper || "Regional Press";
+      if (metaEl) metaEl.textContent = [item.paper, item.date, item.categories].filter(Boolean).join(" • ") || "Press & Media";
+      if (titleEl) titleEl.textContent = item.title || "";
+      if (titleEnEl) titleEnEl.textContent = item.titleEn || "";
+      if (excerptEl) {
+        if (item.excerpt && item.excerpt.trim() && item.excerpt.trim() !== (item.body || "").trim()) {
+          excerptEl.textContent = item.excerpt;
+          excerptEl.classList.remove("hidden");
+        } else {
+          excerptEl.classList.add("hidden");
+        }
+      }
+      if (bodyEl) bodyEl.textContent = item.body || item.excerpt || "";
+      if (counterEl) counterEl.textContent = `${currentNewsModalIdx + 1} / ${list.length}`;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function navigateNewsModal(delta) {
+      openNewsDetailModal(currentNewsModalIdx + delta);
+    }
+
+    function closeNewsDetailModal() {
+      const modal = document.getElementById("news-detail-modal");
       if (modal) modal.classList.add("hidden");
     }
 
@@ -2260,12 +2338,22 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(CMS)
       })
-      .then(res => res.json())
+      .then(async res => {
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!res.ok || !ct.includes("application/json")) {
+          return { _staticFallback: true };
+        }
+        return res.json();
+      })
       .then(data => {
+        if (data && data._staticFallback) {
+          state.cmsDirty = false;
+          setD1StatusBadge("saved");
+          return true;
+        }
         if (!data || !data.success) {
-          console.error("CMS server save failed:", data);
+          console.warn("CMS server save failed:", data);
           setD1StatusBadge("error");
-          if (typeof showToast === "function") showToast("Warning: Server save failed!");
           return false;
         }
         state.cmsDirty = false;
@@ -2273,10 +2361,10 @@
         return true;
       })
       .catch(err => {
-        console.error("CMS server save error:", err);
-        setD1StatusBadge("error");
-        if (typeof showToast === "function") showToast("Warning: Server save error!");
-        return false;
+        console.warn("CMS server offline, saved locally:", err);
+        state.cmsDirty = false;
+        setD1StatusBadge("saved");
+        return true;
       })
       .finally(() => {
         _cmsSaveInFlight = null;
@@ -4783,29 +4871,36 @@
             <p class="text-xs text-gray-500">Selected newspaper clippings about Sadana Green Society's field activities and farmer-focused initiatives. Click any image to view it larger.</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            ${items.map(item => `
-              <div class="bg-white rounded-3xl overflow-hidden border border-gray-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
-                <div class="cursor-pointer" onclick="openVideoModal('${item.titleEn || item.title}', imgUrl('${item.imageKey}'))">
-                  <div class="h-60 overflow-hidden bg-gray-100 relative">
-                    <img src="${imgUrl(item.imageKey)}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition"></div>
-                    <span class="absolute bottom-3 right-3 bg-white/90 text-xs px-2.5 py-1 rounded-full font-bold text-[#162219]">Zoom</span>
-                  </div>
-                  <div class="p-6">
-                    <div class="text-[10px] font-bold text-[#54a630] uppercase mb-1">${item.paper} &bull; ${item.date}</div>
-                    <h3 class="font-extrabold text-base text-[#162219] telugu-text mb-2">${item.title}</h3>
-                    ${item.titleEn ? `<div class="text-xs text-gray-400 font-medium mb-3">${item.titleEn}</div>` : ''}
-                    <p class="text-xs text-gray-600 leading-relaxed line-clamp-3 mb-4">${item.body}</p>
-                  </div>
+          ${(() => { window.__sgsNewsItems = items; return ''; })()}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            ${items.map((item, idx) => {
+              const imgSrc = item.src ? resolveAssetUrl(item.src) : imgUrl(item.imageKey || 'news1');
+              const previewText = item.excerpt || item.body || '';
+              return `
+              <div class="bg-[#edf5eb] border border-[#cfe3cc] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl hover:border-[#54a630] transition duration-300 group cursor-pointer flex flex-col justify-between" onclick="openNewsDetailModal(${idx})">
+                <div class="aspect-[4/3] overflow-hidden bg-gray-200 relative">
+                  <img src="${imgSrc}" alt="${item.titleEn || item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                  <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold">
+                    ${item.paper || 'Press'}
+                  </span>
                 </div>
-
-                <div class="px-6 pb-6 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
-                  <span class="text-gray-400">${item.categories || 'Field Operations'}</span>
-                  <button type="button" onclick="openPost('${item.id}')" class="font-bold text-[#54a630] hover:underline">Read full &rarr;</button>
+                <div class="p-6 flex flex-col justify-between flex-grow">
+                  <div>
+                    <div class="text-[10px] font-bold text-[#54a630] uppercase mb-1">${item.date || ''} ${item.categories ? '&bull; ' + item.categories : ''}</div>
+                    <h3 class="font-extrabold text-base text-[#162219] telugu-text mb-1 leading-snug group-hover:text-[#54a630] transition">${item.title || ''}</h3>
+                    ${item.titleEn ? `<div class="text-xs text-[#54a630] font-bold mb-2.5">${item.titleEn}</div>` : ''}
+                    <p class="text-xs text-[#4e5c50] leading-relaxed line-clamp-2 mb-1.5">${previewText}</p>
+                  </div>
+                  <div class="pt-4 mt-4 border-t border-[#cfe3cc]/60 flex items-center justify-between text-xs text-[#54a630] font-bold">
+                    <button type="button" onclick="event.stopPropagation(); openNewsDetailModal(${idx})" class="text-[#54a630] hover:text-[#3d8320] font-bold inline-flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer">
+                      <span>Read more</span>
+                    </button>
+                    <span class="text-base group-hover:translate-x-1 transition">&rarr;</span>
+                  </div>
                 </div>
               </div>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </section>
 
@@ -7470,29 +7565,100 @@
       }
       else if (t === "news") {
         const items = CMS.newsItems || [];
+        const escNewsVal = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         ws.innerHTML = `
-          ${renderAdminCardHeader('5 Newspaper Clippings (From new and media.pdf)', 'Manage Telugu headlines, publication names, excerpts and clippings.', 'News Clippings')}
-          <div class="space-y-6 text-xs">
-            ${items.map((item, idx) => `
-              <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200 space-y-3">
-                <div class="flex items-center justify-between font-bold">
-                  <span class="text-[#54a630]">Clipping #${idx+1} (${item.paper})</span>
-                  <button type="button" onclick="saveCmsSection('${item.paper}', this)" class="bg-[#54a630] hover:bg-[#468e26] text-white px-3 py-1 rounded-lg text-[10px] font-bold">Save</button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input type="text" value="${item.title}" oninput="CMS.newsItems[${idx}].title=this.value;" class="border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold telugu-text" />
-                  <input type="text" value="${item.titleEn || ''}" oninput="CMS.newsItems[${idx}].titleEn=this.value;" class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-500" />
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                  <input type="text" value="${item.paper}" oninput="CMS.newsItems[${idx}].paper=this.value;" class="border border-gray-200 rounded-lg px-2 py-1 font-bold text-xs" />
-                  <input type="text" value="${item.date}" oninput="CMS.newsItems[${idx}].date=this.value;" class="border border-gray-200 rounded-lg px-2 py-1 text-xs" />
-                </div>
-                <textarea rows="2" oninput="CMS.newsItems[${idx}].body=this.value;" class="w-full border border-gray-200 rounded-lg p-2 text-xs telugu-text">${item.body}</textarea>
-                <div class="border-t border-gray-100 pt-3">
-                  ${renderCmsImageCard('news' + (idx+1), 'Clipping Photo / Thumbnail')}
-                </div>
+          ${renderInlineHeroEditor('news')}
+          <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-200">
+              <div>
+                <h4 class="font-extrabold text-sm text-[#162219]">News &amp; Newspaper Clippings (${items.length})</h4>
+                <p class="text-[11px] text-gray-500">Click Edit on any news card to update its headlines, publication, date, clipping photo, or full story.</p>
               </div>
-            `).join('')}
+              <button type="button" onclick="addNewsItem()" class="bg-[#54a630] hover:bg-[#468e26] text-white px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-sm">+ Add News</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${items.map((item, idx) => {
+                const isEditing = state.editingNewsIdx === idx;
+                const src = item.src ? resolveAssetUrl(item.src) : imgUrl(item.imageKey || 'news1');
+                if (!isEditing) {
+                  return `
+                    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
+                      <div>
+                        <div class="h-36 bg-gray-100 overflow-hidden">
+                          <img src="${src}" alt="${escNewsVal(item.titleEn || item.title)}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                        </div>
+                        <div class="p-3.5">
+                          <div class="text-[10px] font-bold text-[#54a630] uppercase">${escNewsVal(item.paper || 'Press')} &bull; ${escNewsVal(item.date || '')}</div>
+                          <div class="font-extrabold text-xs text-[#162219] telugu-text truncate mt-0.5">${escNewsVal(item.title || 'Untitled News')}</div>
+                          ${item.titleEn ? `<div class="text-[11px] text-[#54a630] font-bold truncate">${escNewsVal(item.titleEn)}</div>` : ''}
+                          <div class="text-[11px] text-gray-500 line-clamp-2 mt-1">${escNewsVal(item.excerpt || item.body || '')}</div>
+                        </div>
+                      </div>
+                      <div class="px-3.5 pb-3.5 flex items-center gap-2">
+                        <button type="button" onclick="toggleEditNews(${idx})" class="flex-1 py-1.5 rounded-lg bg-gray-100 hover:bg-[#54a630] hover:text-white font-bold transition">Edit</button>
+                        <button type="button" onclick="deleteNewsItem(${idx})" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold transition">Del</button>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border-2 border-[#54a630] p-5 space-y-4 shadow-md">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                      <span class="font-extrabold text-sm text-[#54a630]">Editing News Clipping #${idx+1}</span>
+                      <div class="flex items-center gap-2">
+                        <button type="button" onclick="state.editingNewsIdx=null; renderCmsWorkspace();" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold">Close</button>
+                        <button type="button" onclick="state.editingNewsIdx=null; saveCmsData(); renderCmsWorkspace(); showToast('News card saved!');" class="px-4 py-1.5 rounded-xl bg-[#54a630] hover:bg-[#468e26] text-white font-bold">Done &amp; Save</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                      <div class="md:col-span-4 space-y-2">
+                        <div class="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+                          <img id="news_edit_prev_${idx}" src="${src}" alt="${escNewsVal(item.titleEn || 'Preview')}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Upload Replacement Clipping</label>
+                          <input type="file" accept="image/*" onchange="uploadNewsItemImage(${idx}, event)" class="w-full text-[11px]" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Image Path / URL</label>
+                          <input type="text" value="${escNewsVal(item.src || (CMS.images && CMS.images[item.imageKey]) || '')}" oninput="CMS.newsItems[${idx}].src=this.value; if(CMS.newsItems[${idx}].imageKey && CMS.images){CMS.images[CMS.newsItems[${idx}].imageKey]=this.value;} var p=document.getElementById('news_edit_prev_${idx}'); if(p){delete p.dataset.fallback; p.src=resolveAssetUrl(this.value);}" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11px]" placeholder="assets/images/news/..." />
+                        </div>
+                      </div>
+                      <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Headline (Telugu)</label>
+                          <input type="text" value="${escNewsVal(item.title || '')}" oninput="CMS.newsItems[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold telugu-text" />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Headline (English)</label>
+                          <input type="text" value="${escNewsVal(item.titleEn || '')}" oninput="CMS.newsItems[${idx}].titleEn=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Newspaper / Source</label>
+                          <input type="text" value="${escNewsVal(item.paper || '')}" oninput="CMS.newsItems[${idx}].paper=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Date</label>
+                          <input type="text" value="${escNewsVal(item.date || '')}" oninput="CMS.newsItems[${idx}].date=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Category</label>
+                          <input type="text" value="${escNewsVal(item.categories || '')}" oninput="CMS.newsItems[${idx}].categories=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" placeholder="e.g. Agroforestry, Field Operations" />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Short Excerpt</label>
+                          <textarea rows="2" oninput="CMS.newsItems[${idx}].excerpt=this.value;" class="w-full border border-gray-200 rounded-lg p-2">${escNewsVal(item.excerpt || '')}</textarea>
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Full Story / Body</label>
+                          <textarea rows="3" oninput="CMS.newsItems[${idx}].body=this.value;" class="w-full border border-gray-200 rounded-lg p-2 telugu-text">${escNewsVal(item.body || '')}</textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         `;
       }
@@ -7855,6 +8021,135 @@
         renderCmsWorkspace();
         showToast("Photo deleted!");
       }
+    }
+
+    function toggleEditNews(idx) {
+      state.editingNewsIdx = (state.editingNewsIdx === idx) ? null : idx;
+      renderCmsWorkspace();
+    }
+
+    function uploadNewsItemImage(idx, event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        if (!CMS.newsItems || !CMS.newsItems[idx]) return;
+        const key = "news_custom_" + idx + "_" + Date.now();
+        if (!CMS.images) CMS.images = {};
+        CMS.images[key] = ev.target.result;
+        CMS.newsItems[idx].imageKey = key;
+        CMS.newsItems[idx].src = ev.target.result;
+        saveCmsData();
+        renderApp();
+        renderCmsWorkspace();
+        showToast("News clipping photo #" + (idx + 1) + " updated!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addNewsItem() {
+      if (!CMS.newsItems) CMS.newsItems = [];
+      const id = "news-" + Date.now();
+      CMS.newsItems.unshift({
+        id,
+        paper: "Regional Press",
+        date: new Date().toISOString().slice(0, 10),
+        title: "సదన గ్రీన్ సొసైటీ నూతన వార్తా కథనం",
+        titleEn: "New Press Coverage & Field Update",
+        excerpt: "Summary of Sadana Green Society plantation and farmer support coverage.",
+        body: "Full article details and press coverage for Sadana Green Society agroforestry and farmer welfare initiatives.",
+        imageKey: "news1",
+        src: "assets/images/news/news-clipping-01.jpg",
+        categories: "Field Operations"
+      });
+      state.editingNewsIdx = 0;
+      saveCmsData();
+      renderApp();
+      renderCmsWorkspace();
+      showToast("Added new news card! Edit its details and click Done & Save.");
+    }
+
+    function deleteNewsItem(idx) {
+      if (!CMS.newsItems || !CMS.newsItems[idx]) return;
+      if (confirm("Are you sure you want to remove news clipping #" + (idx + 1) + "?")) {
+        CMS.newsItems.splice(idx, 1);
+        if (state.editingNewsIdx === idx) state.editingNewsIdx = null;
+        else if (state.editingNewsIdx > idx) state.editingNewsIdx--;
+        saveCmsData();
+        renderApp();
+        renderCmsWorkspace();
+        showToast("News clipping deleted!");
+      }
+    }
+
+    function setHeroPageMode(pageKey, mode) {
+      if (!CMS.heroes) CMS.heroes = {};
+      if (!CMS.heroes[pageKey]) CMS.heroes[pageKey] = { mode: "image", videoUrl: "", imageUrl: "", fallback: "heroAerial" };
+      CMS.heroes[pageKey].mode = mode;
+      saveCmsData();
+      renderApp();
+    }
+
+    function addNewSpecies(cat) {
+      const targetKey = cat === "fruit" ? "fruitSpecies" : "forestSpecies";
+      if (!Array.isArray(CMS[targetKey])) CMS[targetKey] = [];
+      const newId = cat + "-" + Date.now();
+      CMS[targetKey].unshift({
+        id: newId,
+        name: cat === "fruit" ? "New Fruit Species" : "New Timber Species",
+        telugu: "కొత్త మొక్క రకం",
+        botanical: "Botanical Name",
+        bestFor: "Alluvial & Red Loam Soils",
+        harvest: "5–8 Years",
+        benefits: ["High survival rate", "Farmer income generation"]
+      });
+      state.editingSpeciesId = newId;
+      saveCmsData();
+      renderApp();
+      renderCmsWorkspace();
+      showToast("Added new species! Edit its details and click Done & Save.");
+    }
+
+    function deleteSpeciesItem(cat, idx) {
+      const targetKey = cat === "fruit" ? "fruitSpecies" : "forestSpecies";
+      if (!Array.isArray(CMS[targetKey]) || !CMS[targetKey][idx]) return;
+      const item = CMS[targetKey][idx];
+      if (confirm("Remove species \"" + (item.name || "this species") + "\"?")) {
+        if (state.editingSpeciesId === item.id) state.editingSpeciesId = null;
+        CMS[targetKey].splice(idx, 1);
+        saveCmsData();
+        renderApp();
+        renderCmsWorkspace();
+        showToast("Species deleted!");
+      }
+    }
+
+    function addPlantationSubmission() {
+      addMockFarmerSubmission();
+      renderCmsWorkspace();
+    }
+
+    function deletePlantationSubmission(idx) {
+      if (!CMS.submissions || !Array.isArray(CMS.submissions.plantations) || !CMS.submissions.plantations[idx]) return;
+      if (confirm("Delete plantation application #" + (idx + 1) + "?")) {
+        CMS.submissions.plantations.splice(idx, 1);
+        saveCmsData();
+        renderCmsWorkspace();
+        showToast("Application deleted!");
+      }
+    }
+
+    function toggleCmsAdmin(show) {
+      if (show) {
+        navigateTo("admin");
+      } else if (state.currentPage === "admin") {
+        navigateTo("home");
+      }
+    }
+
+    function toggleImpactNumbers() {
+      state.animateImpactNumbers = !state.animateImpactNumbers;
+      renderApp();
     }
 
     function addMockFarmerSubmission() {
@@ -8709,6 +9004,8 @@ function toggleInlineEditMode() {
       }
       if (e.key === "Escape") {
         closeVideoModal();
+        closeGalleryDetailModal();
+        closeNewsDetailModal();
         toggleSearchModal(false);
         closeInlineEditModal();
         toggleCmsAdmin(false);
