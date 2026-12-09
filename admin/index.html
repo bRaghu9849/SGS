@@ -521,6 +521,38 @@
       </div>
     </div>
 
+    <!-- 2-COLUMN GALLERY DETAIL MODAL -->
+    <div id="gallery-detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeGalleryDetailModal()">
+      <div class="w-full max-w-4xl bg-white rounded-[28px] overflow-hidden shadow-2xl border border-[#cfe3cc] grid grid-cols-1 md:grid-cols-2 max-h-[90vh]">
+        <!-- Left Column: Image -->
+        <div class="relative bg-[#111c15] flex items-center justify-center min-h-[240px] md:min-h-[440px] max-h-[45vh] md:max-h-[85vh] overflow-hidden">
+          <img id="gallery-modal-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" alt="Gallery Preview" class="w-full h-full object-contain" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+          <span id="gallery-modal-cat" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[11px] font-bold"></span>
+        </div>
+        <!-- Right Column: Description & Field Details -->
+        <div class="p-6 sm:p-8 flex flex-col justify-between bg-white overflow-y-auto max-h-[45vh] md:max-h-[85vh]">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#edf5eb] border border-[#cfe3cc] text-[#3d8320] text-[11px] font-bold uppercase tracking-wider">Field Documentation</span>
+              <button type="button" onclick="closeGalleryDetailModal()" aria-label="Close popup" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-[#162219] flex items-center justify-center text-sm font-bold transition flex-shrink-0">&times;</button>
+            </div>
+            <h3 id="gallery-modal-title" class="text-xl sm:text-2xl font-extrabold text-[#162219] leading-snug mb-1.5"></h3>
+            <div id="gallery-modal-title-te" class="text-sm font-bold text-[#54a630] telugu-text mb-3"></div>
+            <div id="gallery-modal-location" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full mb-4"></div>
+            <div class="border-t border-gray-100 pt-4 space-y-3">
+              <p id="gallery-modal-desc" class="text-sm text-[#4e5c50] leading-relaxed"></p>
+              <p id="gallery-modal-desc-te" class="text-sm text-[#54a630] telugu-text leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="pt-5 mt-6 border-t border-gray-100 flex items-center justify-between gap-3">
+            <button type="button" onclick="navigateGalleryModal(-1)" class="px-4 py-2 rounded-full bg-[#edf5eb] hover:bg-[#cfe3cc] text-[#162219] text-xs font-bold transition">&larr; Previous</button>
+            <span id="gallery-modal-counter" class="text-xs font-bold text-gray-400"></span>
+            <button type="button" onclick="navigateGalleryModal(1)" class="px-4 py-2 rounded-full bg-[#54a630] hover:bg-[#468e26] text-white text-xs font-bold transition">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- INLINE QUICK-EDIT POPOVER MODAL -->
     <div id="inline-edit-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeInlineEditModal()">
       <div class="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-gray-100">
@@ -1061,6 +1093,53 @@
       if (modal) modal.classList.add("hidden");
     }
 
+    let currentGalleryModalIdx = 0;
+    function openGalleryDetailModal(idx) {
+      const list = window.__sgsGalleryFiltered || CMS.galleryItems || [];
+      if (!list.length) return;
+      currentGalleryModalIdx = ((idx % list.length) + list.length) % list.length;
+      const item = list[currentGalleryModalIdx];
+      const modal = document.getElementById("gallery-detail-modal");
+      const imgEl = document.getElementById("gallery-modal-img");
+      const catEl = document.getElementById("gallery-modal-cat");
+      const titleEl = document.getElementById("gallery-modal-title");
+      const titleTeEl = document.getElementById("gallery-modal-title-te");
+      const locEl = document.getElementById("gallery-modal-location");
+      const descEl = document.getElementById("gallery-modal-desc");
+      const descTeEl = document.getElementById("gallery-modal-desc-te");
+      const counterEl = document.getElementById("gallery-modal-counter");
+
+      if (imgEl) {
+        delete imgEl.dataset.fallback;
+        imgEl.src = item.src ? resolveAssetUrl(item.src) : imgUrl(item.imgKey || "gal1");
+        imgEl.alt = item.title || "Gallery Photo";
+      }
+      if (catEl) catEl.textContent = item.cat || item.category || "Field Photo";
+      if (titleEl) titleEl.textContent = item.title || "Sadana Green Society Field Activity";
+      if (titleTeEl) titleTeEl.textContent = item.titleTe || "";
+      if (locEl) {
+        if (item.location) {
+          locEl.textContent = "📍 " + item.location;
+          locEl.classList.remove("hidden");
+        } else {
+          locEl.classList.add("hidden");
+        }
+      }
+      if (descEl) descEl.textContent = item.desc || "Plantation, farmer engagement and Sadana Green Society field documentation.";
+      if (descTeEl) descTeEl.textContent = item.descTe || "";
+      if (counterEl) counterEl.textContent = `${currentGalleryModalIdx + 1} / ${list.length}`;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function navigateGalleryModal(delta) {
+      openGalleryDetailModal(currentGalleryModalIdx + delta);
+    }
+
+    function closeGalleryDetailModal() {
+      const modal = document.getElementById("gallery-detail-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
     function openSearchModal() {
       const m = document.getElementById("search-modal");
       if (m) m.classList.remove("hidden");
@@ -1091,7 +1170,7 @@
       return {
         images: Object.assign({}, DEFAULT_IMAGES),
         heroes: {
-          home: { mode: "video", videoUrl: "assets/hero-video.mp4", imageUrl: "assets/images/template/hero-leaf.jpg", fallback: "heroAerial" },
+          home: { mode: "video", videoUrl: "assets/hero-video.mp4", imageUrl: "assets/images/home-nature-bg.jpg", fallback: "heroAerial" },
           about: { mode: "image", videoUrl: "", imageUrl: "", fallback: "aboutHero" },
           "our-journey": { mode: "image", videoUrl: "", imageUrl: "", fallback: "aboutHero" },
           agroforestry: { mode: "image", videoUrl: "", imageUrl: "", fallback: "servicesHero" },
@@ -2448,14 +2527,9 @@
                       Satellite polygon boundary mapping, ground soil health verification, and field audits across AP, TG &amp; Karnataka.
                     </p>
                   </a>
-                  <div class="rounded-[20px] overflow-hidden relative h-36 cursor-pointer group" onclick="openVideoModal('Field Mechanization & AWD Demo', imgUrl('greenTractor'))">
-                    <img src="${imgUrl('greenTractor')}" alt="Green tractor in field" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
-                      <span class="w-11 h-11 rounded-full bg-white/80 backdrop-blur text-black flex items-center justify-center shadow-md group-hover:scale-110 transition">
-                        <svg class="w-4 h-4 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                      </span>
-                    </div>
-                  </div>
+                  <a href="${routeUrl('agroforestry')}" data-nav="agroforestry" class="rounded-[20px] overflow-hidden relative h-36 cursor-pointer group block">
+                    <img src="${imgUrl('greenTractor')}" alt="Field Mechanization &amp; AWD" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  </a>
                 </div>
               </div>
 
@@ -3496,7 +3570,7 @@
               <div class="bg-[#edf5eb] rounded-[28px] p-6 border border-[#cfe3cc] shadow-sm hover:shadow-xl hover:border-[#54a630] transition-all duration-300 text-center flex flex-col justify-between group">
                 <div>
                   <div class="rounded-xl overflow-hidden aspect-[4/4.2] mb-4 bg-gray-100 max-h-56 mx-auto w-full">
-                    <img src="${m.image && m.image.startsWith('http') ? m.image : (m.image || imgUrl('team1'))}" alt="${m.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <img src="${m.image ? resolveAssetUrl(m.image) : imgUrl('team1')}" alt="${m.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                   </div>
                   <h3 class="font-extrabold text-base text-[#162219] mb-1">${m.name}</h3>
                   <div class="text-xs font-bold text-[#54a630] uppercase tracking-wide mb-2.5">${m.role}</div>
@@ -4895,33 +4969,28 @@
             </button>
           </div>
 
-          <!-- 44 Photo Grid with Exact Headings & Paragraphs + Authentic Telugu -->
+          <!-- 44 Photo Grid with Description + Read More + 2-Column Popup -->
+          ${(() => { window.__sgsGalleryFiltered = items; return ''; })()}
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            ${items.map(img => `
-              <div class="bg-[#edf5eb] border border-[#cfe3cc] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl hover:border-[#54a630] transition duration-300 group cursor-pointer flex flex-col justify-between" onclick="openVideoModal('${img.title}', '${resolveAssetUrl(img.src)}')">
+            ${items.map((img, idx) => `
+              <div class="bg-[#edf5eb] border border-[#cfe3cc] rounded-[24px] overflow-hidden shadow-sm hover:shadow-xl hover:border-[#54a630] transition duration-300 group cursor-pointer flex flex-col justify-between" onclick="openGalleryDetailModal(${idx})">
                 <div class="aspect-[4/3] overflow-hidden bg-gray-200 relative">
-                  <img src="${resolveAssetUrl(img.src)}" alt="${img.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                  <img src="${img.src ? resolveAssetUrl(img.src) : imgUrl(img.imgKey || 'gal1')}" alt="${img.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
                   <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-bold">
-                    ${img.cat || 'Field Photo'}
+                    ${img.cat || img.category || 'Field Photo'}
                   </span>
                 </div>
                 <div class="p-6 flex flex-col justify-between flex-grow">
                   <div>
                     <h3 class="font-extrabold text-base text-[#162219] mb-1 leading-snug group-hover:text-[#54a630] transition">${img.title}</h3>
-                    <div class="text-xs text-[#54a630] font-bold telugu-text mb-2">${img.titleTe || ''}</div>
-                    <details class="group/acc bg-white/75 rounded-xl border border-[#cfe3cc] px-3.5 py-2.5" onclick="event.stopPropagation()">
-                      <summary class="cursor-pointer font-bold text-xs text-[#3d8320] flex items-center justify-between list-none select-none">
-                        <span>Field Notes &amp; Details</span>
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200 group-open/acc:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                      </summary>
-                      <div class="pt-2 mt-2 border-t border-[#cfe3cc]/60 space-y-1.5">
-                        <p class="text-xs text-gray-700 leading-relaxed font-normal">${img.desc || ''}</p>
-                        <p class="text-xs text-gray-600 telugu-text leading-relaxed font-normal">${img.descTe || ''}</p>
-                      </div>
-                    </details>
+                    <div class="text-xs text-[#54a630] font-bold telugu-text mb-2.5">${img.titleTe || ''}</div>
+                    <p class="text-xs text-[#4e5c50] leading-relaxed line-clamp-2 mb-1.5">${img.desc || ''}</p>
+                    ${img.descTe ? `<p class="text-xs text-[#57635a] telugu-text leading-relaxed line-clamp-1">${img.descTe}</p>` : ''}
                   </div>
                   <div class="pt-4 mt-4 border-t border-[#cfe3cc]/60 flex items-center justify-between text-xs text-[#54a630] font-bold">
-                    <span>View full photograph</span>
+                    <button type="button" onclick="event.stopPropagation(); openGalleryDetailModal(${idx})" class="text-[#54a630] hover:text-[#3d8320] font-bold inline-flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer">
+                      <span>Read more</span>
+                    </button>
                     <span class="text-base group-hover:translate-x-1 transition">&rarr;</span>
                   </div>
                 </div>
@@ -5861,7 +5930,7 @@
             <div class="p-4 rounded-xl border ${hc.mode !== 'video' ? 'border-[#54a630] bg-[#f7fbf5]' : 'border-gray-200 bg-gray-50'} space-y-2.5">
               <div class="font-bold text-[#162219]">Hero Image</div>
               <div class="h-24 rounded-lg overflow-hidden bg-gray-200">
-                <img src="${hc.imageUrl || imgUrl(hc.fallback || 'heroAerial')}" alt="Hero preview" class="w-full h-full object-cover" />
+                <img src="${hc.imageUrl ? resolveAssetUrl(hc.imageUrl) : imgUrl(hc.fallback || 'heroAerial')}" alt="Hero preview" class="w-full h-full object-cover" />
               </div>
               <div class="flex gap-2">
                 <label class="flex-1 cursor-pointer bg-[#54a630] hover:bg-[#468e26] text-white text-center py-1.5 px-3 rounded-lg font-bold transition">
@@ -6746,7 +6815,7 @@
                 <div class="bg-white p-4 rounded-xl border border-gray-200 space-y-3 relative">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3">
-                      <img src="${m.image || 'assets/images/template/aboutAgronomists.jpg'}" alt="${m.name}" class="w-14 h-14 rounded-xl object-cover border border-gray-200" id="team-preview-${idx}" />
+                      <img src="${resolveAssetUrl(m.image || 'assets/images/template/aboutAgronomists.jpg')}" alt="${m.name}" class="w-14 h-14 rounded-xl object-cover border border-gray-200" id="team-preview-${idx}" />
                       <div>
                         <div class="font-extrabold text-[#162219] text-xs">${m.name || 'Member Name'}</div>
                         <div class="text-[#54a630] font-bold text-[11px]">${m.role || 'Role'}</div>
@@ -7279,13 +7348,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               ${items.map((g, idx) => {
                 const isEditing = state.editingGalleryIdx === idx;
-                const src = g.src || imgUrl(g.imgKey || 'gal1');
+                const src = g.src ? resolveAssetUrl(g.src) : imgUrl(g.imgKey || 'gal1');
                 if (!isEditing) {
                   return `
                     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
                       <div>
                         <div class="h-36 bg-gray-100 overflow-hidden">
-                          <img src="${src}" alt="${g.title || 'Gallery'}" class="w-full h-full object-cover" />
+                          <img src="${src}" alt="${g.title || 'Gallery'}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
                         </div>
                         <div class="p-3.5">
                           <div class="text-[10px] font-bold text-[#54a630] uppercase">${g.category || 'Field Activity'}</div>
