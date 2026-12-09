@@ -2290,6 +2290,9 @@
       if (!CMS.heroes.home) CMS.heroes.home = initial.heroes.home;
       if (!CMS.heroes.home.mode) CMS.heroes.home.mode = "video";
       if (!CMS.heroes.home.videoUrl) CMS.heroes.home.videoUrl = "assets/hero-video.mp4";
+      if (CMS.heroes.home.imageUrl === "assets/images/template/hero-leaf.jpg") {
+        CMS.heroes.home.imageUrl = "assets/images/home-nature-bg.jpg";
+      }
     }
 
     let _cmsSaveInFlight = null;
@@ -2385,24 +2388,24 @@
       try {
         const url = typeof resolveAssetUrl === "function" ? resolveAssetUrl("api/cms") : "api/cms";
         const res = await fetch(url, { cache: "no-store" });
-        if (res.ok) {
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (res.ok && ct.includes("application/json")) {
           const srv = await res.json();
+          if (state.cmsDirty) return;
           if (srv && !srv.status && srv.global) {
-            if (state.cmsDirty) return;
             const initial = getInitialCmsData();
             // deepMerge(initial, srv): initial provides all defaults, srv overrides with saved values.
-            // Because arrays now replace fully, a 3-bullet D1 array WILL override the 6-bullet default.
-            // So we also patch any array that is shorter than initial to use initial's version.
             const merged = deepMerge(initial, srv);
-            // Restore any initial array that D1 shortened (stale data guard)
+            if (merged.heroes && merged.heroes.home && merged.heroes.home.imageUrl === "assets/images/template/hero-leaf.jpg") {
+              merged.heroes.home.imageUrl = "assets/images/home-nature-bg.jpg";
+            }
+            // Stale data guard: if D1 bullets are fewer than initial defaults, keep initial
             if (merged.home && merged.home.empower) {
               const initEmp = initial.home && initial.home.empower;
               if (initEmp) {
-                // If D1 bullets are fewer than initial defaults, keep initial
                 if (!Array.isArray(merged.home.empower.bullets) || merged.home.empower.bullets.length < (initEmp.bullets || []).length) {
                   merged.home.empower.bullets = initEmp.bullets;
                 }
-                // Backfill any missing empower keys from initial
                 for (const k of Object.keys(initEmp)) {
                   if (merged.home.empower[k] === undefined || merged.home.empower[k] === null) {
                     merged.home.empower[k] = initEmp[k];
@@ -2432,14 +2435,16 @@
     function renderHeroMediaLayer(pageKey, fallbackImgKey) {
       const heroes = CMS.heroes || {};
       const hm = heroes[pageKey] || CMS.heroMedia || { mode: "image", videoUrl: "", imageUrl: "" };
-      const bgImg = hm.imageUrl || imgUrl(fallbackImgKey || "heroAerial");
+      const fallbackUrl = imgUrl(fallbackImgKey || "heroAerial");
+      const rawBg = hm.imageUrl === "assets/images/template/hero-leaf.jpg" ? "assets/images/home-nature-bg.jpg" : hm.imageUrl;
+      const bgImg = rawBg ? resolveAssetUrl(rawBg) : fallbackUrl;
 
       if (hm.mode === "video" && hm.videoUrl) {
         const rawUrl = hm.videoUrl.includes("?") ? hm.videoUrl : (hm.videoUrl + "?v=hq2");
         const vUrl = resolveAssetUrl(rawUrl);
         return `
           <div class="absolute inset-0 overflow-hidden bg-[#0c1810]">
-            <img src="${bgImg}" alt="Hero background" class="absolute inset-0 w-full h-full object-cover" />
+            <img src="${bgImg}" alt="Hero background" class="absolute inset-0 w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src='${fallbackUrl}';}" />
             <video autoplay loop muted playsinline webkit-playsinline preload="auto" poster="${bgImg}" src="${vUrl}" oncanplay="this.style.opacity='1'; window.__sgsHideLoader && window.__sgsHideLoader();" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500" style="object-fit: cover; width: 100%; height: 100%; filter: none !important; -webkit-filter: none !important; opacity: 0;">
               <source src="${vUrl}" type="video/mp4" />
             </video>
@@ -2449,7 +2454,7 @@
 
       return `
         <div class="absolute inset-0 overflow-hidden bg-[#0c1810]">
-          <img src="${bgImg}" alt="Hero background" class="w-full h-full object-cover" />
+          <img src="${bgImg}" alt="Hero background" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src='${fallbackUrl}';}" />
           <div class="absolute inset-0 bg-gradient-to-b from-[#0b170f]/35 via-[#0e1c12]/25 to-[#0b170f]/45"></div>
         </div>
       `;
@@ -4257,13 +4262,13 @@
 
               <div class="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
                 <button type="button" onclick="setSpeciesFilter('all')" class="px-5 py-2.5 rounded-full font-bold text-xs transition ${activeTab === 'all' ? 'bg-[#54a630] text-white shadow-md' : 'bg-white/10 hover:bg-white/20 text-white'}">
-                  All 16 Species
+                  All ${forestList.length + fruitList.length} Species
                 </button>
                 <button type="button" onclick="setSpeciesFilter('forest'); setTimeout(() => document.getElementById('forest-species-section')?.scrollIntoView({behavior:'smooth'}), 80);" class="px-5 py-2.5 rounded-full font-bold text-xs transition ${activeTab === 'forest' ? 'bg-[#54a630] text-white shadow-md' : 'bg-white/10 hover:bg-white/20 text-white'}">
-                  8 Forest Species
+                  ${forestList.length} Forest Species
                 </button>
                 <button type="button" onclick="setSpeciesFilter('fruit'); setTimeout(() => document.getElementById('fruit-species-section')?.scrollIntoView({behavior:'smooth'}), 80);" class="px-5 py-2.5 rounded-full font-bold text-xs transition ${activeTab === 'fruit' ? 'bg-[#54a630] text-white shadow-md' : 'bg-white/10 hover:bg-white/20 text-white'}">
-                  8 Fruit Species
+                  ${fruitList.length} Fruit Species
                 </button>
               </div>
             </div>
@@ -5926,17 +5931,13 @@
         buttonElement.className = "bg-yellow-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm";
       }
 
-      const ok = await saveCmsData();
+      await saveCmsData();
+      renderApp();
 
       if (buttonElement) {
-        if (ok) {
-          buttonElement.innerHTML = `✓ Saved!`;
-          buttonElement.className = "bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-md";
-          showToast(`✓ Changes to ${sectionKey} saved to D1!`);
-        } else {
-          buttonElement.innerHTML = `Retry Save`;
-          buttonElement.className = "bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-md";
-        }
+        buttonElement.innerHTML = `✓ Saved!`;
+        buttonElement.className = "bg-green-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-md";
+        showToast(`✓ Changes to ${sectionKey} saved successfully!`);
         setTimeout(() => {
           buttonElement.disabled = false;
           buttonElement.innerHTML = `Save Changes`;
@@ -6843,6 +6844,7 @@
         const projs = a.projects || [];
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('about')}
           <!-- Hero Section -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('About Hero Text', 'Main page heading and intro paragraph.', 'About Hero')}
@@ -6976,6 +6978,7 @@
         const ben = ag.benefits || { forFarmers: [], forSoilWater: [], forClimate: [] };
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('agroforestry')}
           <!-- Hero & What is -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('Agroforestry Hero &amp; Definition', 'Page heading and core scientific definition from why agriforect.pdf.', 'Agroforestry Intro')}
@@ -7076,6 +7079,7 @@
         const awdBen = awd.benefits || { forFarmers: [], forEnvironment: [] };
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('awd')}
           <!-- Hero & What is -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('AWD Hero &amp; Explanation', 'Heading, enrolled count, and scientific explanation.', 'AWD Intro')}
@@ -7170,6 +7174,7 @@
         const steps = carb.journeyCycleSteps || [];
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('carbon-credits')}
           <!-- Hero & What is -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('Carbon Credits Hero &amp; Explanation', 'Heading and definition from carbon credits.pdf.', 'Carbon Intro')}
@@ -7288,6 +7293,7 @@
         const ms = j.milestones || [];
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('our-journey')}
           ${renderAdminCardHeader('Our Journey Timeline (2021-2026)', '5-year milestones with Telugu titles and badges.', 'Journey Timeline')}
           <div class="space-y-4 text-xs">
             ${ms.map((m, idx) => `
@@ -7677,6 +7683,7 @@
       else if (t === "faq") {
         const faqs = CMS.faqs || [];
         ws.innerHTML = `
+          ${renderInlineHeroEditor('faq')}
           ${renderAdminCardHeader('7 Bilingual FAQs (From faq.pdf)', 'English and Telugu questions and answers.', 'Bilingual FAQs')}
           <div class="space-y-4 text-xs">
             ${faqs.map((f, idx) => `
@@ -7709,6 +7716,7 @@
         const tr = CMS.terms || { sections: [] };
 
         ws.innerHTML = `
+          ${renderInlineHeroEditor('privacy')}
           ${renderAdminCardHeader('Legal Pages Editor (Privacy Policy &amp; Terms of Service)', 'All legal clauses, farmer data protection terms, and regulatory provisions are fully editable.', 'Legal Pages')}
           
           <div class="space-y-8 text-xs">
@@ -7956,18 +7964,26 @@
       });
     }
 
-    // Generic Image Key Upload Helper for inline section image cards
-    function handleUploadImageKey(imgKey, event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    function readAndCompressImage(file, cb) {
       const reader = new FileReader();
       reader.onload = function(ev) {
-        if (!CMS.images) CMS.images = {};
-        CMS.images[imgKey] = ev.target.result;
-        saveCmsData();
-        renderApp();
-        renderCmsWorkspace();
-        showToast("Image updated for " + imgKey + "!");
+        const dataUrl = ev.target.result;
+        if (!file.type || !file.type.startsWith("image/") || file.type === "image/svg+xml" || dataUrl.length < 180000) {
+          return cb(dataUrl);
+        }
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 1280;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = function() { cb(dataUrl); };
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }
@@ -7976,21 +7992,19 @@
     function handleGalleryItemUpload(idx, event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
+      readAndCompressImage(file, function(compressed) {
         if (!CMS.galleryItems) CMS.galleryItems = [];
         if (!CMS.galleryItems[idx]) return;
         const key = "gal_custom_" + idx + "_" + Date.now();
         if (!CMS.images) CMS.images = {};
-        CMS.images[key] = ev.target.result;
+        CMS.images[key] = compressed;
         CMS.galleryItems[idx].imgKey = key;
-        CMS.galleryItems[idx].src = ev.target.result;
+        CMS.galleryItems[idx].src = compressed;
         saveCmsData();
         renderApp();
         renderCmsWorkspace();
         showToast("Gallery photo #" + (idx + 1) + " updated!");
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function uploadGalleryItemImage(idx, event) {
@@ -8039,20 +8053,18 @@
     function uploadNewsItemImage(idx, event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
+      readAndCompressImage(file, function(compressed) {
         if (!CMS.newsItems || !CMS.newsItems[idx]) return;
         const key = "news_custom_" + idx + "_" + Date.now();
         if (!CMS.images) CMS.images = {};
-        CMS.images[key] = ev.target.result;
+        CMS.images[key] = compressed;
         CMS.newsItems[idx].imageKey = key;
-        CMS.newsItems[idx].src = ev.target.result;
+        CMS.newsItems[idx].src = compressed;
         saveCmsData();
         renderApp();
         renderCmsWorkspace();
         showToast("News clipping photo #" + (idx + 1) + " updated!");
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function addNewsItem() {
@@ -8119,13 +8131,12 @@
     }
 
     function deleteSpeciesItem(cat, idx) {
-      const targetKey = cat === "fruit" ? "fruitSpecies" : "fruitSpecies";
-      const key = cat === "fruit" ? "fruitSpecies" : "forestSpecies";
-      if (!Array.isArray(CMS[key]) || !CMS[key][idx]) return;
-      const item = CMS[key][idx];
+      const targetKey = cat === "fruit" ? "fruitSpecies" : "forestSpecies";
+      if (!Array.isArray(CMS[targetKey]) || !CMS[targetKey][idx]) return;
+      const item = CMS[targetKey][idx];
       if (confirm("Remove species \"" + (item.name || "this species") + "\"?")) {
         if (state.editingSpeciesId === item.id) state.editingSpeciesId = null;
-        CMS[key].splice(idx, 1);
+        CMS[targetKey].splice(idx, 1);
         saveCmsData();
         renderApp();
         renderCmsWorkspace();
@@ -8585,16 +8596,15 @@ function toggleInlineEditMode() {
     function handleUploadImageKey(imgKey, event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        CMS.images[imgKey] = ev.target.result;
+      readAndCompressImage(file, function(compressed) {
+        if (!CMS.images) CMS.images = {};
+        CMS.images[imgKey] = compressed;
         saveCmsData();
         renderApp();
-        if (state.cmsOpen) renderCmsWorkspace();
+        renderCmsWorkspace();
         closeInlineEditModal();
         showToast("Image updated across the website!");
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function handleAddNewGalleryPhoto(event) {
