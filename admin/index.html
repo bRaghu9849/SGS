@@ -6038,6 +6038,9 @@
       state.editingGalleryIdx = (state.editingGalleryIdx === idx) ? null : idx;
       renderCmsWorkspace();
     }
+    function toggleEditGallery(idx) {
+      return editGalleryItem(idx);
+    }
 
     function renderCmsAdminPage() {
       if (!isAdminLoggedIn()) {
@@ -7349,17 +7352,21 @@
               ${items.map((g, idx) => {
                 const isEditing = state.editingGalleryIdx === idx;
                 const src = g.src ? resolveAssetUrl(g.src) : imgUrl(g.imgKey || 'gal1');
+                const catVal = g.cat || g.category || 'Field Activity';
+                const escVal = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 if (!isEditing) {
                   return `
                     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
                       <div>
                         <div class="h-36 bg-gray-100 overflow-hidden">
-                          <img src="${src}" alt="${g.title || 'Gallery'}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                          <img src="${src}" alt="${escVal(g.title || 'Gallery')}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
                         </div>
                         <div class="p-3.5">
-                          <div class="text-[10px] font-bold text-[#54a630] uppercase">${g.category || 'Field Activity'}</div>
-                          <div class="font-extrabold text-xs text-[#162219] truncate mt-0.5">${g.title || 'Untitled Photo'}</div>
-                          <div class="text-[11px] text-gray-500 truncate">${g.location || ''}</div>
+                          <div class="text-[10px] font-bold text-[#54a630] uppercase">${escVal(catVal)}</div>
+                          <div class="font-extrabold text-xs text-[#162219] truncate mt-0.5">${escVal(g.title || 'Untitled Photo')}</div>
+                          ${g.titleTe ? `<div class="text-[11px] text-[#54a630] telugu-text truncate">${escVal(g.titleTe)}</div>` : ''}
+                          <div class="text-[11px] text-gray-500 line-clamp-2 mt-1">${escVal(g.desc || '')}</div>
+                          ${g.location ? `<div class="text-[10px] text-gray-400 truncate mt-1">📍 ${escVal(g.location)}</div>` : ''}
                         </div>
                       </div>
                       <div class="px-3.5 pb-3.5 flex items-center gap-2">
@@ -7370,31 +7377,53 @@
                   `;
                 }
                 return `
-                  <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border-2 border-[#54a630] p-5 space-y-3 shadow-md">
-                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                  <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border-2 border-[#54a630] p-5 space-y-4 shadow-md">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                       <span class="font-extrabold text-sm text-[#54a630]">Editing Photo #${idx+1}</span>
-                      <button type="button" onclick="state.editingGalleryIdx=null; saveCmsData(); renderCmsWorkspace();" class="px-4 py-1.5 rounded-xl bg-[#54a630] text-white font-bold">Done &amp; Save</button>
+                      <div class="flex items-center gap-2">
+                        <button type="button" onclick="state.editingGalleryIdx=null; renderCmsWorkspace();" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold">Close</button>
+                        <button type="button" onclick="state.editingGalleryIdx=null; saveCmsData(); renderCmsWorkspace(); showToast('Gallery card saved!');" class="px-4 py-1.5 rounded-xl bg-[#54a630] hover:bg-[#468e26] text-white font-bold">Done &amp; Save</button>
+                      </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label class="block font-bold text-gray-600 mb-1">Title (English)</label>
-                        <input type="text" value="${g.title || ''}" oninput="CMS.galleryItems[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                      <div class="md:col-span-4 space-y-2">
+                        <div class="aspect-[4/3] rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+                          <img id="gal_edit_prev_${idx}" src="${src}" alt="${escVal(g.title || 'Preview')}" class="w-full h-full object-cover" onerror="if(!this.dataset.fallback){this.dataset.fallback=1; this.src=this.src.includes('/assets/images/') ? this.src.replace('/assets/images/', '/images/') : this.src.replace('/images/', '/assets/images/');}" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Upload Replacement Photo</label>
+                          <input type="file" accept="image/*" onchange="uploadGalleryItemImage(${idx}, event)" class="w-full text-[11px]" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Image Path / URL</label>
+                          <input type="text" value="${escVal(g.src || '')}" oninput="CMS.galleryItems[${idx}].src=this.value; var p=document.getElementById('gal_edit_prev_${idx}'); if(p){delete p.dataset.fallback; p.src=resolveAssetUrl(this.value);}" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-[11px]" placeholder="assets/images/gallery/..." />
+                        </div>
                       </div>
-                      <div>
-                        <label class="block font-bold text-gray-600 mb-1">Category</label>
-                        <input type="text" value="${g.category || ''}" oninput="CMS.galleryItems[${idx}].category=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" />
-                      </div>
-                      <div>
-                        <label class="block font-bold text-gray-600 mb-1">Location</label>
-                        <input type="text" value="${g.location || ''}" oninput="CMS.galleryItems[${idx}].location=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" />
-                      </div>
-                      <div>
-                        <label class="block font-bold text-gray-600 mb-1">Upload Replacement Photo</label>
-                        <input type="file" accept="image/*" onchange="uploadGalleryItemImage(${idx}, event)" class="w-full text-[11px]" />
-                      </div>
-                      <div class="sm:col-span-2">
-                        <label class="block font-bold text-gray-600 mb-1">Description / Details</label>
-                        <textarea rows="2" oninput="CMS.galleryItems[${idx}].desc=this.value;" class="w-full border border-gray-200 rounded-lg p-2">${g.desc || ''}</textarea>
+                      <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Title (English)</label>
+                          <input type="text" value="${escVal(g.title || '')}" oninput="CMS.galleryItems[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Title (Telugu)</label>
+                          <input type="text" value="${escVal(g.titleTe || '')}" oninput="CMS.galleryItems[${idx}].titleTe=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 telugu-text" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Category</label>
+                          <input type="text" value="${escVal(catVal)}" oninput="CMS.galleryItems[${idx}].cat=this.value; CMS.galleryItems[${idx}].category=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" placeholder="SGS Activity or Field Activity" />
+                        </div>
+                        <div>
+                          <label class="block font-bold text-gray-600 mb-1">Location</label>
+                          <input type="text" value="${escVal(g.location || '')}" oninput="CMS.galleryItems[${idx}].location=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5" placeholder="e.g. Kurnool, AP" />
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Description (English)</label>
+                          <textarea rows="3" oninput="CMS.galleryItems[${idx}].desc=this.value;" class="w-full border border-gray-200 rounded-lg p-2">${escVal(g.desc || '')}</textarea>
+                        </div>
+                        <div class="sm:col-span-2">
+                          <label class="block font-bold text-gray-600 mb-1">Description (Telugu)</label>
+                          <textarea rows="2" oninput="CMS.galleryItems[${idx}].descTe=this.value;" class="w-full border border-gray-200 rounded-lg p-2 telugu-text">${escVal(g.descTe || '')}</textarea>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -7798,26 +7827,37 @@
       reader.readAsDataURL(file);
     }
 
+    function uploadGalleryItemImage(idx, event) {
+      return handleGalleryItemUpload(idx, event);
+    }
+
     function addGalleryItem() {
       if (!CMS.galleryItems) CMS.galleryItems = [];
-      const num = CMS.galleryItems.length + 1;
-      const key = "gal" + num;
+      const id = "custom-" + Date.now();
       CMS.galleryItems.unshift({
+        id,
+        src: "assets/images/gallery/sgs-activity-01.jpg",
         title: "New Field Activity",
-        sub: "నూతన క్షేత్ర కార్యక్రమం",
-        cat: "Field",
-        imgKey: key
+        titleTe: "నూతన క్షేత్ర కార్యక్రమం",
+        desc: "Plantation, farmer engagement and Sadana Green Society field documentation.",
+        descTe: "సదన గ్రీన్ సొసైటీ మొక్కల పెంపకం మరియు క్షేత్రస్థాయి కార్యక్రమం.",
+        cat: "Field Activity",
+        category: "Field Activity",
+        location: ""
       });
+      state.editingGalleryIdx = 0;
       saveCmsData();
       renderApp();
       renderCmsWorkspace();
-      showToast("Added new photo slot to gallery!");
+      showToast("Added new photo card! Edit its details and click Done & Save.");
     }
 
     function deleteGalleryItem(idx) {
       if (!CMS.galleryItems || !CMS.galleryItems[idx]) return;
       if (confirm("Are you sure you want to remove photo #" + (idx + 1) + "?")) {
         CMS.galleryItems.splice(idx, 1);
+        if (state.editingGalleryIdx === idx) state.editingGalleryIdx = null;
+        else if (state.editingGalleryIdx > idx) state.editingGalleryIdx--;
         saveCmsData();
         renderApp();
         renderCmsWorkspace();
