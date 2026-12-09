@@ -2439,7 +2439,7 @@
       const rawBg = hm.imageUrl === "assets/images/template/hero-leaf.jpg" ? "assets/images/home-nature-bg.jpg" : hm.imageUrl;
       const bgImg = rawBg ? resolveAssetUrl(rawBg) : fallbackUrl;
 
-      if (hm.mode === "video" && hm.videoUrl) {
+      if (pageKey === "home" && hm.mode === "video" && hm.videoUrl) {
         const rawUrl = hm.videoUrl.includes("?") ? hm.videoUrl : (hm.videoUrl + "?v=hq2");
         const vUrl = resolveAssetUrl(rawUrl);
         return `
@@ -6010,20 +6010,23 @@
       if (!CMS.heroes) CMS.heroes = {};
       if (!CMS.heroes[pageKey]) CMS.heroes[pageKey] = { mode: "image", videoUrl: "", imageUrl: "", fallback: "heroAerial" };
       const hc = CMS.heroes[pageKey];
+      const allowVideo = pageKey === "home";
       return `
         <div class="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm space-y-4 mb-6">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
             <div>
-              <h4 class="text-sm font-extrabold text-[#162219]">Section 1: Hero Background (Image or Video)</h4>
+              <h4 class="text-sm font-extrabold text-[#162219]">${allowVideo ? 'Section 1: Hero Background (Image or Video)' : 'Section 1: Hero Background Image'}</h4>
               <p class="text-[11px] text-gray-500">Directly controls the hero background on this page.</p>
             </div>
-            <div class="inline-flex bg-gray-100 p-1 rounded-xl gap-1">
-              <button type="button" onclick="setHeroPageMode('${pageKey}', 'image'); renderCmsWorkspace();" class="px-3 py-1 rounded-lg text-xs font-bold transition ${hc.mode !== 'video' ? 'bg-white text-[#54a630] shadow-sm' : 'text-gray-600'}">Image Mode</button>
-              <button type="button" onclick="setHeroPageMode('${pageKey}', 'video'); renderCmsWorkspace();" class="px-3 py-1 rounded-lg text-xs font-bold transition ${hc.mode === 'video' ? 'bg-white text-[#54a630] shadow-sm' : 'text-gray-600'}">Video Mode</button>
-            </div>
+            ${allowVideo ? `
+              <div class="inline-flex bg-gray-100 p-1 rounded-xl gap-1">
+                <button type="button" onclick="setHeroPageMode('${pageKey}', 'image'); renderCmsWorkspace();" class="px-3 py-1 rounded-lg text-xs font-bold transition ${hc.mode !== 'video' ? 'bg-white text-[#54a630] shadow-sm' : 'text-gray-600'}">Image Mode</button>
+                <button type="button" onclick="setHeroPageMode('${pageKey}', 'video'); renderCmsWorkspace();" class="px-3 py-1 rounded-lg text-xs font-bold transition ${hc.mode === 'video' ? 'bg-white text-[#54a630] shadow-sm' : 'text-gray-600'}">Video Mode</button>
+              </div>
+            ` : ''}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 rounded-xl border ${hc.mode !== 'video' ? 'border-[#54a630] bg-[#f7fbf5]' : 'border-gray-200 bg-gray-50'} space-y-2.5">
+          <div class="grid grid-cols-1 ${allowVideo ? 'md:grid-cols-2' : ''} gap-4 text-xs">
+            <div class="p-4 rounded-xl border ${(!allowVideo || hc.mode !== 'video') ? 'border-[#54a630] bg-[#f7fbf5]' : 'border-gray-200 bg-gray-50'} space-y-2.5">
               <div class="font-bold text-[#162219]">Hero Image</div>
               <div class="h-24 rounded-lg overflow-hidden bg-gray-200">
                 <img src="${hc.imageUrl ? resolveAssetUrl(hc.imageUrl) : imgUrl(hc.fallback || 'heroAerial')}" alt="Hero preview" class="w-full h-full object-cover" />
@@ -6036,19 +6039,21 @@
               </div>
               <input type="text" placeholder="Or paste image URL (https://...)" value="${hc.imageUrl || ''}" oninput="CMS.heroes['${pageKey}'].imageUrl=this.value;" onchange="CMS.heroes['${pageKey}'].imageUrl=this.value; saveCmsData(); renderApp();" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white" />
             </div>
-            <div class="p-4 rounded-xl border ${hc.mode === 'video' ? 'border-[#54a630] bg-[#f7fbf5]' : 'border-gray-200 bg-gray-50'} space-y-2.5">
-              <div class="font-bold text-[#162219]">Hero Video (.mp4 / .webm, max 50 MB)</div>
-              <div class="h-24 rounded-lg overflow-hidden bg-gray-900 flex items-center justify-center">
-                ${hc.videoUrl ? `<video muted playsinline class="w-full h-full object-cover"><source src="${hc.videoUrl}" type="video/mp4" /></video>` : '<span class="text-white/50 text-[11px]">No Video Set</span>'}
+            ${allowVideo ? `
+              <div class="p-4 rounded-xl border ${hc.mode === 'video' ? 'border-[#54a630] bg-[#f7fbf5]' : 'border-gray-200 bg-gray-50'} space-y-2.5">
+                <div class="font-bold text-[#162219]">Hero Video (.mp4 / .webm, max 50 MB)</div>
+                <div class="h-24 rounded-lg overflow-hidden bg-gray-900 flex items-center justify-center">
+                  ${hc.videoUrl ? `<video muted playsinline class="w-full h-full object-cover"><source src="${hc.videoUrl}" type="video/mp4" /></video>` : '<span class="text-white/50 text-[11px]">No Video Set</span>'}
+                </div>
+                <div class="flex gap-2">
+                  <label class="flex-1 cursor-pointer bg-[#162219] hover:bg-black text-white text-center py-1.5 px-3 rounded-lg font-bold transition">
+                    Upload Video
+                    <input type="file" accept="video/mp4,video/webm" onchange="handleHeroPageVideoUpload('${pageKey}', event)" class="hidden" />
+                  </label>
+                </div>
+                <input type="text" placeholder="Or paste video URL (.mp4)" value="${hc.videoUrl || ''}" oninput="CMS.heroes['${pageKey}'].videoUrl=this.value;" onchange="CMS.heroes['${pageKey}'].videoUrl=this.value; saveCmsData(); renderApp();" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
-              <div class="flex gap-2">
-                <label class="flex-1 cursor-pointer bg-[#162219] hover:bg-black text-white text-center py-1.5 px-3 rounded-lg font-bold transition">
-                  Upload Video
-                  <input type="file" accept="video/mp4,video/webm" onchange="handleHeroPageVideoUpload('${pageKey}', event)" class="hidden" />
-                </label>
-              </div>
-              <input type="text" placeholder="Or paste video URL (.mp4)" value="${hc.videoUrl || ''}" oninput="CMS.heroes['${pageKey}'].videoUrl=this.value;" onchange="CMS.heroes['${pageKey}'].videoUrl=this.value; saveCmsData(); renderApp();" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white" />
-            </div>
+            ` : ''}
           </div>
         </div>
       `;
@@ -8105,7 +8110,7 @@
     function setHeroPageMode(pageKey, mode) {
       if (!CMS.heroes) CMS.heroes = {};
       if (!CMS.heroes[pageKey]) CMS.heroes[pageKey] = { mode: "image", videoUrl: "", imageUrl: "", fallback: "heroAerial" };
-      CMS.heroes[pageKey].mode = mode;
+      CMS.heroes[pageKey].mode = pageKey === "home" ? mode : "image";
       saveCmsData();
       renderApp();
     }
