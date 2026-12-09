@@ -4328,18 +4328,24 @@
                       <div class="space-y-2.5 text-xs text-[#162219] leading-relaxed pt-3 mt-3 border-t border-[#cfe3cc]/60">
                         <div>
                           <strong class="font-bold text-[#162219]">Best for:</strong>
-                          <span class="text-gray-700">${s.bestFor || ''}</span>
+                          <span class="text-gray-700">${s.fit || s.bestFor || ''}</span>
                         </div>
                         <div>
                           <strong class="font-bold text-[#162219]">Maturity / Harvest:</strong>
-                          <span class="text-gray-700">${s.harvest || ''}</span>
+                          <span class="text-gray-700">${s.maturity || s.harvest || ''}</span>
                         </div>
+                        ${Array.isArray(s.uses) && s.uses.length ? `
+                        <div>
+                          <strong class="font-bold text-[#162219]">Uses:</strong>
+                          <span class="text-gray-700">${s.uses.join(', ')}</span>
+                        </div>` : ''}
                         <div>
                           <strong class="font-bold text-[#162219]">Benefits:</strong>
                           <ul class="list-disc pl-5 mt-1 space-y-1 text-gray-700">
-                            ${(s.benefits || []).map(b => `<li>${b}</li>`).join('')}
+                            ${(Array.isArray(s.benefits) ? s.benefits : String(s.benefits || '').split('\n').filter(Boolean)).map(b => `<li>${b}</li>`).join('')}
                           </ul>
                         </div>
+                        ${s.note ? `<div class="text-[11px] italic text-gray-600 pt-1">${s.note}</div>` : ''}
                       </div>
                     </details>
                   </div>
@@ -4396,18 +4402,24 @@
                       <div class="space-y-2.5 text-xs text-[#162219] leading-relaxed pt-3 mt-3 border-t border-[#cfe3cc]/60">
                         <div>
                           <strong class="font-bold text-[#162219]">Best for:</strong>
-                          <span class="text-gray-700">${s.bestFor || ''}</span>
+                          <span class="text-gray-700">${s.fit || s.bestFor || ''}</span>
                         </div>
                         <div>
                           <strong class="font-bold text-[#162219]">Maturity / Harvest:</strong>
-                          <span class="text-gray-700">${s.harvest || ''}</span>
+                          <span class="text-gray-700">${s.maturity || s.harvest || ''}</span>
                         </div>
+                        ${Array.isArray(s.uses) && s.uses.length ? `
+                        <div>
+                          <strong class="font-bold text-[#162219]">Uses:</strong>
+                          <span class="text-gray-700">${s.uses.join(', ')}</span>
+                        </div>` : ''}
                         <div>
                           <strong class="font-bold text-[#162219]">Benefits:</strong>
                           <ul class="list-disc pl-5 mt-1 space-y-1 text-gray-700">
-                            ${(s.benefits || []).map(b => `<li>${b}</li>`).join('')}
+                            ${(Array.isArray(s.benefits) ? s.benefits : String(s.benefits || '').split('\n').filter(Boolean)).map(b => `<li>${b}</li>`).join('')}
                           </ul>
                         </div>
+                        ${s.note ? `<div class="text-[11px] italic text-gray-600 pt-1">${s.note}</div>` : ''}
                       </div>
                     </details>
                   </div>
@@ -6131,7 +6143,7 @@
     }
 
     function editSpeciesItem(id) {
-      state.editingSpeciesId = (state.editingSpeciesId === id) ? null : id;
+      state.editingSpeciesId = (String(state.editingSpeciesId) === String(id)) ? null : id;
       renderCmsWorkspace();
     }
     function editGalleryItem(idx) {
@@ -7228,7 +7240,8 @@
           ...(CMS.forestSpecies || []).map((s, i) => ({ ...s, _cat: 'forest', _idx: i })),
           ...(CMS.fruitSpecies || []).map((s, i) => ({ ...s, _cat: 'fruit', _idx: i }))
         ];
-        const editItem = allSp.find(s => s.id === state.editingSpeciesId) || null;
+        const editItem = allSp.find(s => String(s.id) === String(state.editingSpeciesId)) || null;
+        const escSp = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         ws.innerHTML = `
           ${renderInlineHeroEditor('species')}
           ${renderAdminCardHeader('16 Species Directory (8 Forest + 8 Fruit)', 'Click Edit on any species card to update its name, Telugu name, botanical name, harvest, or benefits.', 'Species Directory')}
@@ -7243,33 +7256,44 @@
           ${editItem ? `
             <div class="mb-6 p-6 rounded-2xl bg-[#f4faf2] border-2 border-[#54a630] shadow-md space-y-4 text-xs">
               <div class="flex items-center justify-between pb-3 border-b border-[#cfe3cc]">
-                <h4 class="font-extrabold text-sm text-[#162219]">Editing: ${editItem.name} (${editItem._cat === 'forest' ? 'Forest' : 'Fruit'})</h4>
-                <button type="button" onclick="state.editingSpeciesId=null; saveCmsData(); renderCmsWorkspace();" class="px-4 py-1.5 rounded-xl bg-[#54a630] text-white font-bold">Done &amp; Save</button>
+                <h4 class="font-extrabold text-sm text-[#162219]">Editing: ${escSp(editItem.name)} (${editItem._cat === 'forest' ? 'Forest' : 'Fruit'})</h4>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="state.editingSpeciesId=null; renderCmsWorkspace();" class="px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold">Close</button>
+                  <button type="button" onclick="state.editingSpeciesId=null; saveCmsData(); renderApp(); renderCmsWorkspace(); showToast('Species saved!');" class="px-4 py-1.5 rounded-xl bg-[#54a630] hover:bg-[#468e26] text-white font-bold">Done &amp; Save</button>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block font-bold text-gray-600 mb-1">English Name</label>
-                  <input type="text" value="${editItem.name || ''}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].name=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white font-bold" />
+                  <input type="text" value="${escSp(editItem.name)}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].name=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white font-bold" />
                 </div>
                 <div>
                   <label class="block font-bold text-gray-600 mb-1">Telugu Name</label>
-                  <input type="text" value="${editItem.telugu || ''}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].telugu=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white telugu-text" />
+                  <input type="text" value="${escSp(editItem.telugu)}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].telugu=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white telugu-text" />
                 </div>
                 <div>
                   <label class="block font-bold text-gray-600 mb-1">Botanical Name</label>
-                  <input type="text" value="${editItem.botanical || ''}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].botanical=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white italic" />
+                  <input type="text" value="${escSp(editItem.botanical)}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].botanical=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white italic" />
                 </div>
                 <div>
-                  <label class="block font-bold text-gray-600 mb-1">Best For / Soil</label>
-                  <input type="text" value="${editItem.bestFor || ''}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].bestFor=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                  <label class="block font-bold text-gray-600 mb-1">Best For / Soil Suitability</label>
+                  <input type="text" value="${escSp(editItem.fit || editItem.bestFor)}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].fit=this.value; CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].bestFor=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
                 </div>
-                <div class="sm:col-span-2">
+                <div>
                   <label class="block font-bold text-gray-600 mb-1">Maturity / Harvest</label>
-                  <input type="text" value="${editItem.harvest || ''}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].harvest=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                  <input type="text" value="${escSp(editItem.maturity || editItem.harvest)}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].maturity=this.value; CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].harvest=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-gray-600 mb-1">Uses (comma-separated)</label>
+                  <input type="text" value="${escSp(Array.isArray(editItem.uses) ? editItem.uses.join(', ') : (editItem.uses || ''))}" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].uses=this.value.split(',').map(x=>x.trim()).filter(Boolean);" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
                 </div>
                 <div class="sm:col-span-3">
                   <label class="block font-bold text-gray-600 mb-1">Benefits (One per line)</label>
-                  <textarea rows="3" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].benefits=this.value.split('\n').map(x=>x.trim()).filter(Boolean);" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${(editItem.benefits || []).join('\n')}</textarea>
+                  <textarea rows="3" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].benefits=this.value.split('\n').map(x=>x.trim()).filter(Boolean);" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${escSp(Array.isArray(editItem.benefits) ? editItem.benefits.join('\n') : (editItem.benefits || ''))}</textarea>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-gray-600 mb-1">Field / Agronomy Note</label>
+                  <textarea rows="2" oninput="CMS['${editItem._cat === 'forest' ? 'forestSpecies' : 'fruitSpecies'}'][${editItem._idx}].note=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${escSp(editItem.note)}</textarea>
                 </div>
               </div>
             </div>
@@ -7277,11 +7301,11 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             ${allSp.map(s => `
-              <div class="p-4 rounded-2xl border ${state.editingSpeciesId === s.id ? 'border-[#54a630] bg-[#edf5eb]' : 'border-gray-200 bg-gray-50'} flex items-center justify-between gap-3">
+              <div class="p-4 rounded-2xl border ${String(state.editingSpeciesId) === String(s.id) ? 'border-[#54a630] bg-[#edf5eb]' : 'border-gray-200 bg-gray-50'} flex items-center justify-between gap-3">
                 <div class="min-w-0">
                   <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase mb-1 ${s._cat === 'forest' ? 'bg-green-100 text-[#3d8320]' : 'bg-amber-100 text-amber-800'}">${s._cat}</span>
-                  <div class="font-extrabold text-sm text-[#162219] truncate">${s.name}</div>
-                  <div class="text-[11px] text-[#54a630] font-bold telugu-text truncate">${s.telugu || ''}</div>
+                  <div class="font-extrabold text-sm text-[#162219] truncate">${escSp(s.name)}</div>
+                  <div class="text-[11px] text-[#54a630] font-bold telugu-text truncate">${escSp(s.telugu)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                   <button type="button" onclick="editSpeciesItem('${s.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-[#54a630] text-[#162219] font-bold transition">Edit</button>
@@ -8123,9 +8147,12 @@
         name: cat === "fruit" ? "New Fruit Species" : "New Timber Species",
         telugu: "కొత్త మొక్క రకం",
         botanical: "Botanical Name",
-        bestFor: "Alluvial & Red Loam Soils",
-        harvest: "5–8 Years",
-        benefits: ["High survival rate", "Farmer income generation"]
+        category: cat === "fruit" ? "Fruit / Horticulture" : "Forest / Timber",
+        fit: "Alluvial & Red Loam Soils",
+        maturity: "5–8 Years",
+        uses: ["Agroforestry", "Farmer Income"],
+        benefits: ["High survival rate", "Farmer income generation"],
+        note: ""
       });
       state.editingSpeciesId = newId;
       saveCmsData();
@@ -8139,7 +8166,7 @@
       if (!Array.isArray(CMS[targetKey]) || !CMS[targetKey][idx]) return;
       const item = CMS[targetKey][idx];
       if (confirm("Remove species \"" + (item.name || "this species") + "\"?")) {
-        if (state.editingSpeciesId === item.id) state.editingSpeciesId = null;
+        if (String(state.editingSpeciesId) === String(item.id)) state.editingSpeciesId = null;
         CMS[targetKey].splice(idx, 1);
         saveCmsData();
         renderApp();
