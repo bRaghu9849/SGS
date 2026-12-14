@@ -862,6 +862,10 @@
       news3: "assets/images/news/news-clipping-03.jpg",
       news4: "assets/images/news/news-clipping-04.jpg",
       news5: "assets/images/news/news-clipping-05.jpg",
+      bentoImg1: "assets/images/gallery/sgs-activity-01.jpg",
+      bentoImg2: "assets/images/gallery/field-photos/field-activity-04.jpg",
+      bentoImg3: "assets/images/gallery/sgs-activity-02.jpg",
+      bentoImg4: "assets/images/gallery/sgs-activity-06.jpg",
       gal1: "assets/images/gallery/sgs-activity-01.jpg",
       gal2: "assets/images/gallery/sgs-activity-02.jpg",
       gal3: "assets/images/gallery/sgs-activity-03.jpg",
@@ -5073,13 +5077,13 @@
           <!-- Filter Buttons -->
           <div class="flex flex-wrap gap-3 justify-center mb-12">
             <button type="button" onclick="setGalleryFilter('all')" class="px-6 py-2.5 rounded-full font-bold text-xs transition ${filter === 'all' ? 'bg-[#54a630] text-white shadow-md' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}">
-              All Photos (44)
+              All Photos (${allItems.length})
             </button>
             <button type="button" onclick="setGalleryFilter('sgs')" class="px-6 py-2.5 rounded-full font-bold text-xs transition ${filter.includes('sgs') ? 'bg-[#54a630] text-white shadow-md' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}">
-              SGS Activity Photos (20)
+              SGS Activity Photos (${allItems.filter(i => (i.cat || '').toLowerCase().includes('sgs') || (i.title || '').toLowerCase().includes('sgs')).length})
             </button>
             <button type="button" onclick="setGalleryFilter('field')" class="px-6 py-2.5 rounded-full font-bold text-xs transition ${filter.includes('field') ? 'bg-[#54a630] text-white shadow-md' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}">
-              Field Activity Photos (24)
+              Field Activity Photos (${allItems.filter(i => (i.cat || '').toLowerCase().includes('field') || (i.title || '').toLowerCase().includes('field')).length})
             </button>
           </div>
 
@@ -6428,7 +6432,7 @@
               <div class="font-extrabold text-sm text-[#162219]">Contact &amp; Footer Details</div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Organization Name</label>
-                <input type="text" value="${g.orgName || ''}" oninput="CMS.global.orgName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="text" value="${g.orgName || ''}" oninput="CMS.global.orgName=this.value; if(CMS.contact&&CMS.contact.getInTouch) CMS.contact.getInTouch.orgName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Header CTA Button Text</label>
@@ -6437,20 +6441,20 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block font-bold text-gray-600 mb-1">Phone</label>
-                  <input type="text" value="${g.phone || ''}" oninput="CMS.global.phone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                  <input type="text" value="${g.phone || ''}" oninput="CMS.global.phone=this.value; if(CMS.contact&&CMS.contact.getInTouch) CMS.contact.getInTouch.phone=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
                 </div>
                 <div>
                   <label class="block font-bold text-gray-600 mb-1">WhatsApp</label>
-                  <input type="text" value="${g.whatsapp || ''}" oninput="CMS.global.whatsapp=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                  <input type="text" value="${g.whatsapp || ''}" oninput="CMS.global.whatsapp=this.value; if(CMS.contact&&CMS.contact.getInTouch) CMS.contact.getInTouch.whatsapp=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
                 </div>
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Primary Email</label>
-                <input type="email" value="${g.email || ''}" oninput="CMS.global.email=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+                <input type="email" value="${g.email || ''}" oninput="CMS.global.email=this.value; if(CMS.contact&&CMS.contact.getInTouch) CMS.contact.getInTouch.email=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Office Address</label>
-                <textarea rows="2" oninput="CMS.global.address=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${g.address || ''}</textarea>
+                <textarea rows="2" oninput="CMS.global.address=this.value; if(CMS.contact&&CMS.contact.getInTouch) CMS.contact.getInTouch.office=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${g.address || ''}</textarea>
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Footer Copyright Text</label>
@@ -7050,10 +7054,9 @@
             </div>
             <!-- Inline Section Images -->
             <div class="border-t border-gray-200 pt-4 mt-2">
-              <p class="font-bold text-gray-600 mb-3">Agroforestry Section Images</p>
+              <p class="font-bold text-gray-600 mb-3">Agroforestry Hero Fallback Image</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${renderCmsImageCard('servicesHero', 'Agroforestry Page Hero Image')}
-                ${renderCmsImageCard('twoFarmersTablet', 'Field Agronomists with Farmers')}
               </div>
             </div>
           </div>
@@ -7151,10 +7154,9 @@
             </div>
             <!-- Inline Section Images -->
             <div class="border-t border-gray-200 pt-4 mt-2">
-              <p class="font-bold text-gray-600 mb-3">AWD in Paddy Section Image</p>
+              <p class="font-bold text-gray-600 mb-3">AWD Hero Fallback Image</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${renderCmsImageCard('sol2', 'AWD Water Conservation in Paddy')}
-                ${renderCmsImageCard('aboutField1', 'Field Demonstration Photo')}
               </div>
             </div>
           </div>
@@ -7246,10 +7248,9 @@
             </div>
             <!-- Inline Section Images -->
             <div class="border-t border-gray-200 pt-4 mt-2">
-              <p class="font-bold text-gray-600 mb-3">Carbon Credits Section Image</p>
+              <p class="font-bold text-gray-600 mb-3">Carbon Credits Hero Fallback Image</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${renderCmsImageCard('sol1', 'Carbon Offsets & Ecology')}
-                ${renderCmsImageCard('aboutField2', 'Harvest Verification Photo')}
               </div>
             </div>
           </div>
@@ -7361,33 +7362,56 @@
         `;
       }
       else if (t === "journey") {
-        const j = CMS.journey || {};
+        if (!CMS.journey) CMS.journey = {};
+        const j = CMS.journey;
         const ms = j.milestones || [];
+        const escJ = (v) => String(v || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
         ws.innerHTML = `
           ${renderInlineHeroEditor('our-journey')}
+          <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
+            ${renderAdminCardHeader('Our Journey Hero &amp; Registration', 'Top heading, badge, and Societies Registration details.', 'Journey Intro')}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-gray-600 mb-1">Hero Badge</label>
+                <input type="text" value="${escJ(j.heroBadge || 'ESTD. 2021 • REGISTRATION NO. 129/2021')}" oninput="CMS.journey.heroBadge=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-gray-600 mb-1">Hero Title</label>
+                <input type="text" value="${escJ(j.heroTitle || 'Our Journey & Milestones')}" oninput="CMS.journey.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold bg-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-gray-600 mb-1">Hero Subtitle</label>
+                <textarea rows="2" oninput="CMS.journey.heroSubtitle=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${j.heroSubtitle || ''}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-gray-600 mb-1">Registration Heading</label>
+                <input type="text" value="${escJ(j.regTitle || 'Registered Under the Andhra Pradesh Societies Registration Act, 2001')}" oninput="CMS.journey.regTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold bg-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-gray-600 mb-1">Registration Paragraph 1</label>
+                <textarea rows="2" oninput="CMS.journey.regP1=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${j.regP1 || ''}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-gray-600 mb-1">Registration Paragraph 2</label>
+                <textarea rows="2" oninput="CMS.journey.regP2=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5 bg-white">${j.regP2 || ''}</textarea>
+              </div>
+            </div>
+          </div>
+
           ${renderAdminCardHeader('Our Journey Timeline (2021-2026)', '5-year milestones with Telugu titles and badges.', 'Journey Timeline')}
           <div class="space-y-4 text-xs">
             ${ms.map((m, idx) => `
               <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-2">
                 <div class="flex items-center justify-between font-bold">
                   <span class="text-[#54a630] text-sm">${m.year}</span>
-                  <input type="text" value="${m.badge}" oninput="CMS.journey.milestones[${idx}].badge=this.value;" class="border border-gray-200 rounded-lg px-2 py-0.5 text-xs" />
+                  <input type="text" value="${escJ(m.badge)}" oninput="CMS.journey.milestones[${idx}].badge=this.value;" class="border border-gray-200 rounded-lg px-2 py-0.5 text-xs" />
                 </div>
-                <input type="text" value="${m.title}" oninput="CMS.journey.milestones[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
-                <input type="text" value="${m.telugu}" oninput="CMS.journey.milestones[${idx}].telugu=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 telugu-text text-[#54a630] font-bold" />
-                <textarea rows="2" oninput="CMS.journey.milestones[${idx}].desc=this.value;" class="w-full border border-gray-200 rounded-lg p-2 text-xs">${m.desc}</textarea>
+                <input type="text" value="${escJ(m.title)}" oninput="CMS.journey.milestones[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
+                <input type="text" value="${escJ(m.telugu)}" oninput="CMS.journey.milestones[${idx}].telugu=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 telugu-text text-[#54a630] font-bold" />
+                <textarea rows="2" oninput="CMS.journey.milestones[${idx}].desc=this.value;" class="w-full border border-gray-200 rounded-lg p-2 text-xs">${m.desc || ''}</textarea>
               </div>
             `).join('')}
-          </div>
-
-          <!-- Inline Section Images -->
-          <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mt-6">
-            ${renderAdminCardHeader('Journey Page Feature Photos', 'Key photos representing society milestones.', 'Journey Photos')}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              ${renderCmsImageCard('founder', 'Founder Photo')}
-              ${renderCmsImageCard('handsGrain', 'Field Harvesting Photo')}
-            </div>
           </div>
         `;
       }
