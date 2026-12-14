@@ -2319,24 +2319,85 @@
         el.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#7fd858] text-[11px] font-bold";
       }
     }
+    function compressDataUrlIfLarge(dataUrl) {
+      return new Promise((resolve) => {
+        if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg") || dataUrl.length <= 260000) {
+          return resolve(dataUrl);
+        }
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const maxW = 1200;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          } catch (e) { resolve(dataUrl); }
+        };
+        img.onerror = function() { resolve(dataUrl); };
+        img.src = dataUrl;
+      });
+    }
+    async function slimOversizedCmsImages() {
+      if (!CMS) return;
+      if (CMS.images) {
+        for (const k of Object.keys(CMS.images)) {
+          CMS.images[k] = await compressDataUrlIfLarge(CMS.images[k]);
+        }
+      }
+      if (CMS.about && Array.isArray(CMS.about.teamMembers)) {
+        for (const m of CMS.about.teamMembers) {
+          if (m && m.image) m.image = await compressDataUrlIfLarge(m.image);
+        }
+      }
+      if (CMS.heroes) {
+        for (const k of Object.keys(CMS.heroes)) {
+          if (CMS.heroes[k] && CMS.heroes[k].imageUrl) {
+            CMS.heroes[k].imageUrl = await compressDataUrlIfLarge(CMS.heroes[k].imageUrl);
+          }
+        }
+      }
+      if (Array.isArray(CMS.galleryItems)) {
+        for (const g of CMS.galleryItems) {
+          if (g && g.src) g.src = await compressDataUrlIfLarge(g.src);
+        }
+      }
+      if (Array.isArray(CMS.newsItems)) {
+        for (const n of CMS.newsItems) {
+          if (n && n.src) n.src = await compressDataUrlIfLarge(n.src);
+        }
+      }
+    }
     function saveCmsLocalFallback() {
       try {
         localStorage.setItem("sgs_cms_data_v15", JSON.stringify(CMS));
       } catch(e) {
         try {
           const slim = JSON.parse(JSON.stringify(CMS));
+          const trimIfBig = (v) => (typeof v === "string" && v.startsWith("data:") && v.length > 120000);
           if (slim.images) {
             for (const k of Object.keys(slim.images)) {
-              if (typeof slim.images[k] === "string" && slim.images[k].startsWith("data:") && slim.images[k].length > 150000) {
-                delete slim.images[k];
-              }
+              if (trimIfBig(slim.images[k])) delete slim.images[k];
+            }
+          }
+          if (slim.about && Array.isArray(slim.about.teamMembers)) {
+            for (const m of slim.about.teamMembers) {
+              if (m && trimIfBig(m.image)) delete m.image;
+            }
+          }
+          if (slim.heroes) {
+            for (const k of Object.keys(slim.heroes)) {
+              if (slim.heroes[k] && trimIfBig(slim.heroes[k].imageUrl)) delete slim.heroes[k].imageUrl;
             }
           }
           localStorage.setItem("sgs_cms_data_v15", JSON.stringify(slim));
         } catch(e2) {}
       }
     }
-    function saveCmsData() {
+    async function saveCmsData() {
+      await slimOversizedCmsImages();
       saveCmsLocalFallback();
       if (_cmsSaveInFlight) {
         _cmsSaveQueued = true;
@@ -8697,10 +8758,10 @@ function toggleInlineEditMode() {
     function handleUploadImageKey(imgKey, event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      readAndCompressImage(file, function(compressed) {
+      readAndCompressImage(file, async function(compressed) {
         if (!CMS.images) CMS.images = {};
         CMS.images[imgKey] = compressed;
-        saveCmsData();
+        await saveCmsData();
         renderApp();
         renderCmsWorkspace();
         closeInlineEditModal();
