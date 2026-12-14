@@ -273,7 +273,7 @@
       height: 30px !important;
     }
   </style>
-<script>window.INITIAL_ROUTE = "forest";</script>
+  <script>window.INITIAL_ROUTE = "forest";</script>
 </head>
 <body class="bg-white">
 
@@ -831,6 +831,7 @@
       farmerTomatoes: "assets/images/gallery/sgs-activity-09.jpg",
       womanPhone: "assets/images/gallery/sgs-activity-11.jpg",
       aboutHero: "assets/images/plantation-field-team-hd.jpg",
+      aboutAgronomists: "assets/images/template/about-agronomists.jpg",
       servicesHero: "assets/images/gallery/sgs-activity-01.jpg",
       contactHero: "assets/images/gallery/sgs-activity-10.jpg",
       aboutNewsHub: "assets/images/news/news-clipping-04.jpg",
@@ -6877,30 +6878,37 @@
       // TAB 5: ABOUT SGS CONTENT
       // -----------------------------------------------------------------------
       else if (t === "about") {
-        const a = CMS.about || {};
-        const who = a.whoWeAre || {};
+        if (!CMS.about) CMS.about = {};
+        if (!CMS.about.whoWeAre) CMS.about.whoWeAre = {};
+        const a = CMS.about;
+        const who = a.whoWeAre;
         const projs = a.projects || [];
+        const escAbout = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
         ws.innerHTML = `
           ${renderInlineHeroEditor('about')}
           <!-- Hero Section -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('About Hero Text', 'Main page heading and intro paragraph.', 'About Hero')}
-            <input type="text" value="${a.heroTitle || ''}" oninput="CMS.about.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
+            <input type="text" value="${escAbout(a.heroTitle)}" oninput="CMS.about.heroTitle=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
             <textarea rows="2" oninput="CMS.about.heroSubtitle=this.value;" class="w-full border border-gray-200 rounded-xl p-2.5">${a.heroSubtitle || ''}</textarea>
           </div>
 
           <!-- Who We Are & Founder Feature -->
           <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 space-y-4 text-xs mb-6">
             ${renderAdminCardHeader('Who We Are &amp; Founder Feature (From about us.pdf)', 'Founder card text, mission/vision statements, and overview.', 'About Founder')}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Badge Text</label>
-                <input type="text" value="${who.badge || ''}" oninput="if(!CMS.about.whoWeAre) CMS.about.whoWeAre={}; CMS.about.whoWeAre.badge=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2" />
+                <input type="text" value="${escAbout(who.badge)}" oninput="CMS.about.whoWeAre.badge=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2" />
               </div>
               <div>
                 <label class="block font-bold text-gray-600 mb-1">Founder Name</label>
-                <input type="text" value="${who.founderName || ''}" oninput="if(!CMS.about.whoWeAre) CMS.about.whoWeAre={}; CMS.about.whoWeAre.founderName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
+                <input type="text" value="${escAbout(who.founderName)}" oninput="CMS.about.whoWeAre.founderName=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-gray-600 mb-1">Founder Role</label>
+                <input type="text" value="${escAbout(who.founderRole || 'Founder and President')}" oninput="CMS.about.whoWeAre.founderRole=this.value;" class="w-full border border-gray-200 rounded-xl px-3 py-2" />
               </div>
             </div>
             <div>
@@ -6928,10 +6936,9 @@
             <!-- Founder & About Images inline -->
             <div class="border-t border-gray-200 pt-4">
               <p class="font-bold text-gray-600 mb-3">About Page Images</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${renderCmsImageCard('founder', 'Founder Photo')}
-                ${renderCmsImageCard('aboutAgronomists', 'Agronomists / Team Photo')}
-                ${renderCmsImageCard('aboutNewsHub', 'News Hub Section Image')}
+                ${renderCmsImageCard('aboutHero', 'About Hero Banner Fallback')}
               </div>
             </div>
           </div>
@@ -6941,11 +6948,27 @@
             <div class="flex items-center justify-between pb-3 border-b border-gray-200">
               <div>
                 <h4 class="font-extrabold text-[#162219] text-sm">Leadership &amp; Field Specialists Team (About Page)</h4>
-                <p class="text-gray-500 text-[11px]">Manage team members, roles, bio descriptions, and photos (displayed slightly smaller than founder).</p>
+                <p class="text-gray-500 text-[11px]">Manage section heading, team members, roles, bio descriptions, and photos.</p>
               </div>
-              <button type="button" onclick="addAboutTeamMember()" class="bg-[#122316] hover:bg-black text-white px-3.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-sm">
-                <span>+ Add Team Member</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="saveCmsSection('About Team Section', this)" class="bg-[#54a630] hover:bg-[#468e26] text-white px-3.5 py-1.5 rounded-xl font-bold transition shadow-sm">
+                  Save Changes
+                </button>
+                <button type="button" onclick="addAboutTeamMember()" class="bg-[#122316] hover:bg-black text-white px-3.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-sm">
+                  <span>+ Add Team Member</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-gray-200">
+              <div>
+                <label class="block font-bold text-gray-600 mb-1 text-[11px]">Team Section Heading</label>
+                <input type="text" value="${escAbout(a.teamTitle || 'Our Leadership & Field Team')}" oninput="CMS.about.teamTitle=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold text-xs" />
+              </div>
+              <div>
+                <label class="block font-bold text-gray-600 mb-1 text-[11px]">Team Section Subtitle</label>
+                <input type="text" value="${escAbout(a.teamSubtitle || 'Dedicated agronomists, project coordinators, and technical officers driving green transformation across AP, Telangana and Karnataka.')}" oninput="CMS.about.teamSubtitle=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs" />
+              </div>
             </div>
 
             <div id="about-team-members-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -6953,7 +6976,7 @@
                 <div class="bg-white p-4 rounded-xl border border-gray-200 space-y-3 relative">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3">
-                      <img src="${resolveAssetUrl(m.image || 'assets/images/template/aboutAgronomists.jpg')}" alt="${m.name}" class="w-14 h-14 rounded-xl object-cover border border-gray-200" id="team-preview-${idx}" />
+                      <img src="${resolveAssetUrl(m.image || 'assets/images/template/about-agronomists.jpg')}" alt="${escAbout(m.name)}" class="w-14 h-14 rounded-xl object-cover border border-gray-200" id="team-preview-${idx}" />
                       <div>
                         <div class="font-extrabold text-[#162219] text-xs">${m.name || 'Member Name'}</div>
                         <div class="text-[#54a630] font-bold text-[11px]">${m.role || 'Role'}</div>
@@ -6965,11 +6988,11 @@
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label class="block font-bold text-gray-600 mb-1 text-[11px]">Name</label>
-                      <input type="text" value="${m.name}" oninput="CMS.about.teamMembers[${idx}].name=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold text-xs" />
+                      <input type="text" value="${escAbout(m.name)}" oninput="CMS.about.teamMembers[${idx}].name=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold text-xs" />
                     </div>
                     <div>
                       <label class="block font-bold text-gray-600 mb-1 text-[11px]">Role / Designation</label>
-                      <input type="text" value="${m.role}" oninput="CMS.about.teamMembers[${idx}].role=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-[#54a630] font-bold text-xs" />
+                      <input type="text" value="${escAbout(m.role)}" oninput="CMS.about.teamMembers[${idx}].role=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-[#54a630] font-bold text-xs" />
                     </div>
                   </div>
 
@@ -6997,8 +7020,8 @@
               ${projs.map((p, idx) => `
                 <div class="bg-white p-4 rounded-xl border border-gray-200 space-y-2">
                   <div class="font-bold text-[#162219]">Project #${idx+1}</div>
-                  <input type="text" value="${p.title}" oninput="CMS.about.projects[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
-                  <textarea rows="2" oninput="CMS.about.projects[${idx}].role=this.value;" class="w-full border border-gray-200 rounded-lg p-2 text-xs">${p.role}</textarea>
+                  <input type="text" value="${escAbout(p.title)}" oninput="CMS.about.projects[${idx}].title=this.value;" class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 font-bold" />
+                  <textarea rows="2" oninput="CMS.about.projects[${idx}].role=this.value;" class="w-full border border-gray-200 rounded-lg p-2 text-xs">${p.role || ''}</textarea>
                 </div>
               `).join('')}
             </div>
@@ -8277,12 +8300,16 @@
     window.addAboutTeamMember = function() {
       if (!CMS.about) CMS.about = {};
       if (!CMS.about.teamMembers) CMS.about.teamMembers = [];
+      const bio = "Dedicated specialist supporting farmers with soil health and agroforestry guidance.";
       CMS.about.teamMembers.push({
+        id: "tm-" + Date.now(),
         name: "New Team Member",
         role: "Field Agronomist",
-        bio: "Dedicated specialist supporting farmers with soil health and agroforestry guidance.",
-        image: "assets/images/template/aboutAgronomists.jpg"
+        bio: bio,
+        desc: bio,
+        image: "assets/images/template/about-agronomists.jpg"
       });
+      if (typeof saveCmsSection === "function") saveCmsSection("Added Team Member");
       if (typeof renderCmsWorkspace === "function") renderCmsWorkspace();
       if (typeof renderApp === "function") renderApp();
     };
@@ -8302,17 +8329,15 @@
     window.handleTeamMemberImageUpload = function(idx, event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        if (!CMS.about.teamMembers[idx]) return;
-        CMS.about.teamMembers[idx].image = e.target.result;
+      readAndCompressImage(file, async function(compressed) {
+        if (!CMS.about || !CMS.about.teamMembers || !CMS.about.teamMembers[idx]) return;
+        CMS.about.teamMembers[idx].image = compressed;
         const prev = document.getElementById("team-preview-" + idx);
-        if (prev) prev.src = e.target.result;
+        if (prev) prev.src = compressed;
         if (typeof saveCmsSection === "function") {
-          saveCmsSection("Updated Team Member Photo");
+          await saveCmsSection("Updated Team Member Photo");
         }
-      };
-      reader.readAsDataURL(file);
+      });
     };
 
     window.toggleAddSpeciesForm = function() {
